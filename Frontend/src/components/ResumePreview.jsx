@@ -9,6 +9,7 @@ import TechTemplate from './templates/TechTemplate';
 import DesignerTemplate from './templates/DesignerTemplate';
 import SimpleTemplate from './templates/SimpleTemplate';
 import OverleafTemplate from './templates/OverleafTemplate';
+import './ResumeMonochrome.css';
 
 const ResumePreview = ({ resumeData, templateId }) => {
 
@@ -39,7 +40,7 @@ const ResumePreview = ({ resumeData, templateId }) => {
     };
 
     return (
-        <div className="resume-preview-container">
+        <div className="resume-preview-container resume-preview-monochrome">
             {renderTemplate()}
         </div>
     );

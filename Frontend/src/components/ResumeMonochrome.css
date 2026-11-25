@@ -1,0 +1,21 @@
+.resume-preview-monochrome {
+    color: #111 !important;
+    background: #fff !important;
+    color-scheme: light;
+}
+
+.resume-preview-monochrome *,
+.resume-preview-monochrome *::before,
+.resume-preview-monochrome *::after {
+    color: #111 !important;
+    background-color: transparent !important;
+    background-image: none !important;
+    border-color: #555 !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+}
+
+.resume-preview-monochrome a {
+    color: #111 !important;
+    text-decoration: underline !important;
+}

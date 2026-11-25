@@ -16,113 +16,67 @@ const OverleafTemplate = ({ resumeData = {} }) => {
         skills = '',
         projects = [],
         achievements = '',
-        logoUrl = '',
-        themeColor = '#4f46e5',
-        backgroundImage = ''
+        certifications = '',
+        languages = '',
     } = resumeData;
 
     // Parse skills if it's a string
     const skillsArray = typeof skills === 'string' ? skills.split(',').map(s => s.trim()).filter(Boolean) : (Array.isArray(skills) ? skills : []);
     const achievementsArray = typeof achievements === 'string' ? achievements.split('\n').map(s => s.trim()).filter(Boolean) : (Array.isArray(achievements) ? achievements : []);
     const projectsArray = Array.isArray(projects) ? projects : [];
+    const contact = [email, phone, location, linkedin, github].filter(Boolean);
 
     return (
-        <div className="overleaf-root" style={{ ['--ov-theme']: themeColor, backgroundImage: backgroundImage ? `url(${backgroundImage})` : 'none' }}>
-            <aside className="ov-left">
-                <div className="ov-left-inner">
-                    <div className="ov-name">{name}</div>
-                    {location && <div className="ov-title">{location}</div>}
+        <div className="overleaf-root">
+            <header className="ov-header">
+                <h1>{name}</h1>
+                {contact.length > 0 && <p>{contact.join(' | ')}</p>}
+            </header>
 
-                    <div className="ov-section">
-                        <h4>Contact</h4>
-                        {email && <p>{email}</p>}
-                        {phone && <p>{phone}</p>}
-                        {linkedin && <p><a href={linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a></p>}
-                        {github && <p><a href={github} target="_blank" rel="noopener noreferrer">GitHub</a></p>}
-                    </div>
-
-                    <div className="ov-section">
-                        <h4>Skills</h4>
-                        <ul className="ov-list">
-                            {skillsArray.slice(0, 12).map((s, i) => <li key={i}>{s}</li>)}
-                        </ul>
-                    </div>
-
-                    {achievementsArray.length > 0 && (
-                        <div className="ov-section">
-                            <h4>Achievements</h4>
-                            <ul className="ov-list">
-                                {achievementsArray.map((a, i) => <li key={i}>{a}</li>)}
-                            </ul>
+            <main className="ov-main">
+                {summary && <section className="ov-block"><h2>Professional Summary</h2><p>{summary}</p></section>}
+                {experience && (
+                    <section className="ov-block">
+                        <h2>Experience</h2>
+                        <div className="section-text">
+                            {experience.split('\n').filter(Boolean).map((line, idx) => <p key={idx}>{line}</p>)}
                         </div>
-                    )}
-                </div>
-            </aside>
-
-            <main className="ov-right">
-                <div className="ov-right-inner">
-                    {/* Header area inside template (customizable) */}
-                    <div className="ov-header">
-                        <div className="ov-header-left">
-                            {logoUrl ? (
-                                <img src={logoUrl} alt="logo" className="ov-template-logo" />
-                            ) : (
-                                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="ov-template-logo">
-                                    <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                                    <path d="M2 17L12 22L22 17" stroke="#fff" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/>
-                                </svg>
-                            )}
-                        </div>
-                        <div className="ov-header-right">
-                            <div className="ov-header-name">{name}</div>
-                            {location && <div className="ov-header-title">{location}</div>}
-                        </div>
-                    </div>
-                    {summary && (
-                        <section className="ov-block">
-                            <h3>Summary</h3>
-                            <p>{summary}</p>
-                        </section>
-                    )}
-
-                    {experience && (
-                        <section className="ov-block">
-                            <h3>Experience</h3>
-                            <div className="section-text">
-                                {experience.split('\n').map((line, idx) => (
-                                    <p key={idx}>{line}</p>
-                                ))}
-                            </div>
-                        </section>
-                    )}
-
-                    {projectsArray.length > 0 && (
-                        <section className="ov-block">
-                            <h3>Projects</h3>
-                            {projectsArray.map((p, i) => (
-                                <div className="proj-item" key={i}>
-                                    <div className="proj-head">
-                                        <strong>{p.title}</strong> 
-                                        {p.link && <span className="proj-link"><a href={p.link} target="_blank" rel="noreferrer">Link</a></span>}
-                                    </div>
-                                    <p className="proj-desc">{p.description}</p>
-                                    {p.technologies && <p className="proj-tech">{p.technologies}</p>}
+                    </section>
+                )}
+                {projectsArray.length > 0 && (
+                    <section className="ov-block">
+                        <h2>Projects</h2>
+                        {projectsArray.map((project, index) => (
+                            <article className="proj-item" key={`${project.title || 'project'}-${index}`}>
+                                <div className="proj-head">
+                                    <strong>{project.title || `Project ${index + 1}`}</strong>
+                                    {(project.link || project.github) && (
+                                        <a href={project.link || project.github} target="_blank" rel="noreferrer">Project link</a>
+                                    )}
                                 </div>
-                            ))}
-                        </section>
-                    )}
-
-                    {education && (
-                        <section className="ov-block">
-                            <h3>Education</h3>
-                            <div className="section-text">
-                                {education.split('\n').map((line, idx) => (
-                                    <p key={idx}>{line}</p>
-                                ))}
-                            </div>
-                        </section>
-                    )}
-                </div>
+                                {project.description && <p className="proj-desc">{project.description}</p>}
+                                {project.technologies && <p className="proj-tech">{project.technologies}</p>}
+                            </article>
+                        ))}
+                    </section>
+                )}
+                {education && (
+                    <section className="ov-block">
+                        <h2>Education</h2>
+                        <div className="section-text">
+                            {education.split('\n').filter(Boolean).map((line, idx) => <p key={idx}>{line}</p>)}
+                        </div>
+                    </section>
+                )}
+                {skillsArray.length > 0 && <section className="ov-block"><h2>Technical Skills</h2><p>{skillsArray.join(', ')}</p></section>}
+                {achievementsArray.length > 0 && (
+                    <section className="ov-block">
+                        <h2>Achievements</h2>
+                        <ul>{achievementsArray.map((achievement, index) => <li key={index}>{achievement}</li>)}</ul>
+                    </section>
+                )}
+                {certifications && <section className="ov-block"><h2>Certifications</h2><p>{certifications}</p></section>}
+                {languages && <section className="ov-block"><h2>Languages</h2><p>{languages}</p></section>}
             </main>
         </div>
     );

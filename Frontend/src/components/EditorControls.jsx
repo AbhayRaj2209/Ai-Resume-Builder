@@ -8,6 +8,9 @@ import './EditorControls.css';
 const EditorControls = ({
     title,
     status,
+    editorMode,
+    editorModeDisabled = false,
+    onEditorModeChange,
     templateId,
     onTemplateChange,
     onSave,
@@ -54,41 +57,68 @@ const EditorControls = ({
                 </button>
             </div>
 
-            <div className="ed-toolbar-right">
-                <label className="ed-template-select">
-                    <span className="sr-only">Template</span>
-                    <Icon name="grid" size={15} />
-                    <select
-                        className="ui-select"
-                        value={templateId}
-                        onChange={(e) => onTemplateChange(e.target.value)}
-                        aria-label="Template"
-                    >
-                        {templates.map((t) => (
-                            <option key={t.id} value={t.id}>{t.name}</option>
-                        ))}
-                    </select>
-                </label>
+            <div className="ed-mode-switch" role="tablist" aria-label="Resume editor mode">
+                <button
+                    type="button"
+                    role="tab"
+                    aria-selected={editorMode === 'form'}
+                    className={editorMode === 'form' ? 'is-active' : ''}
+                    disabled={editorModeDisabled}
+                    onClick={() => onEditorModeChange('form')}
+                >
+                    Form
+                </button>
+                <button
+                    type="button"
+                    role="tab"
+                    aria-selected={editorMode === 'latex'}
+                    className={editorMode === 'latex' ? 'is-active' : ''}
+                    disabled={editorModeDisabled}
+                    onClick={() => onEditorModeChange('latex')}
+                >
+                    LaTeX
+                </button>
+            </div>
 
-                <button
-                    type="button"
-                    onClick={onPrint}
-                    className="ui-btn ui-btn--ghost ui-btn--sm ed-btn-print"
-                    title="Print"
-                >
-                    <Icon name="printer" size={16} />
-                    <span className="ed-btn-label">Print</span>
-                </button>
-                <button
-                    type="button"
-                    onClick={onDownload}
-                    className="ui-btn ui-btn--secondary ui-btn--sm"
-                    disabled={downloading}
-                    title="Download PDF"
-                >
-                    {downloading ? <span className="ui-spinner" /> : <Icon name="download" size={16} />}
-                    <span className="ed-btn-label">PDF</span>
-                </button>
+            <div className="ed-toolbar-right">
+                {editorMode === 'form' && (
+                    <>
+                        <label className="ed-template-select">
+                            <span className="sr-only">Template</span>
+                            <Icon name="grid" size={15} />
+                            <select
+                                className="ui-select"
+                                value={templateId}
+                                onChange={(e) => onTemplateChange(e.target.value)}
+                                aria-label="Template"
+                            >
+                                {templates.map((t) => (
+                                    <option key={t.id} value={t.id}>{t.name}</option>
+                                ))}
+                            </select>
+                        </label>
+
+                        <button
+                            type="button"
+                            onClick={onPrint}
+                            className="ui-btn ui-btn--ghost ui-btn--sm ed-btn-print"
+                            title="Print"
+                        >
+                            <Icon name="printer" size={16} />
+                            <span className="ed-btn-label">Print</span>
+                        </button>
+                        <button
+                            type="button"
+                            onClick={onDownload}
+                            className="ui-btn ui-btn--secondary ui-btn--sm"
+                            disabled={downloading}
+                            title="Download PDF"
+                        >
+                            {downloading ? <span className="ui-spinner" /> : <Icon name="download" size={16} />}
+                            <span className="ed-btn-label">PDF</span>
+                        </button>
+                    </>
+                )}
                 <button
                     type="button"
                     onClick={onSave}

@@ -6,7 +6,7 @@ export const templates = [
         name: 'Classic Professional',
         description: 'Traditional serif layout suited to corporate and campus roles.',
         category: 'Professional',
-        color: '#2563eb',
+        color: '#111111',
         layout: 'single',
     },
     {
@@ -14,7 +14,7 @@ export const templates = [
         name: 'Modern Minimalist',
         description: 'Clean sidebar layout with a contemporary feel.',
         category: 'Modern',
-        color: '#7c3aed',
+        color: '#111111',
         layout: 'sidebar',
     },
     {
@@ -22,7 +22,7 @@ export const templates = [
         name: 'Creative Column',
         description: 'Distinctive accent stripe and two-column flow.',
         category: 'Creative',
-        color: '#db2777',
+        color: '#111111',
         layout: 'accent',
     },
     {
@@ -30,7 +30,7 @@ export const templates = [
         name: 'Academic LaTeX',
         description: 'Research-style layout inspired by LaTeX CVs.',
         category: 'Academic',
-        color: '#059669',
+        color: '#111111',
         layout: 'split',
     },
     {
@@ -38,7 +38,7 @@ export const templates = [
         name: "Jake's Resume",
         description: 'The dense, recruiter-favourite one-pager.',
         category: 'Professional',
-        color: '#1e40af',
+        color: '#111111',
         layout: 'centered',
     },
     {
@@ -46,7 +46,7 @@ export const templates = [
         name: 'Executive Elite',
         description: 'Premium presentation for senior positions.',
         category: 'Executive',
-        color: '#ea580c',
+        color: '#111111',
         layout: 'banner',
     },
     {
@@ -54,7 +54,7 @@ export const templates = [
         name: 'Tech Stack',
         description: 'Code-inspired styling for software engineers.',
         category: 'Tech',
-        color: '#0891b2',
+        color: '#111111',
         layout: 'dark',
     },
     {
@@ -62,7 +62,7 @@ export const templates = [
         name: 'Design Portfolio',
         description: 'Bold headings and a timeline to show your craft.',
         category: 'Creative',
-        color: '#c026d3',
+        color: '#111111',
         layout: 'sidebar',
     },
     {
@@ -70,7 +70,7 @@ export const templates = [
         name: 'Simple & Clean',
         description: 'Minimal styling that keeps the focus on content.',
         category: 'Modern',
-        color: '#65a30d',
+        color: '#111111',
         layout: 'single',
     },
 ];

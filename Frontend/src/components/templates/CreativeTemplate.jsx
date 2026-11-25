@@ -42,7 +42,7 @@ const CreativeTemplate = ({ resumeData }) => {
                             <div key={i} className="c-proj">
                                 <div className="proj-head">
                                     <strong className="proj-title">{p.title || `Project ${i+1}`}</strong>
-                                    {p.github && <a href={p.github} target="_blank" rel="noopener noreferrer" className="c-git" aria-label="GitHub link">🔗</a>}
+                                    {p.github && <a href={p.github} target="_blank" rel="noopener noreferrer" className="c-git">GitHub</a>}
                                 </div>
                                 <div className="c-desc">{p.description}</div>
                             </div>

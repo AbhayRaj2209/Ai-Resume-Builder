@@ -1,8 +1,8 @@
 /* src/components/TemplateThumb.css */
 
 .tt {
-  --tt-color: #4f46e5;
-  --tt-ink: #1f2440;
+  --tt-color: #111;
+  --tt-ink: #111;
   --tt-line: #e3e6ee;
   display: grid;
   place-items: center;
@@ -78,9 +78,9 @@
 }
 .tt-side--light { width: 30%; padding: 0; background: none; }
 
-.tt-stripe { width: 8px; background: linear-gradient(180deg, var(--tt-color), #0ea5e9); }
+.tt-stripe { width: 8px; background: linear-gradient(180deg, var(--tt-color), #555); }
 
-.tt-band { height: 18px; background: linear-gradient(90deg, var(--tt-color), #7c3aed); }
+.tt-band { height: 18px; background: linear-gradient(90deg, var(--tt-color), #555); }
 
 .tt-banner {
   display: flex;
@@ -96,8 +96,8 @@
 .tt--centered .tt-main > .tt-line:nth-of-type(1) { margin-left: auto; margin-right: auto; }
 
 /* Dark (Tech) */
-.tt--dark .tt-paper { background: #0d1117; outline: 1px solid rgba(255, 255, 255, 0.1); outline-offset: -1px; }
-.tt--dark { --tt-ink: #e6edf3; --tt-line: #2b3340; }
+.tt--dark .tt-paper { background: #fff; outline: 1px solid #ddd; outline-offset: -1px; }
+.tt--dark { --tt-ink: #111; --tt-line: #ddd; }
 
 /* Hover lift, triggered by a parent card */
 .tt-hover:hover .tt-paper,

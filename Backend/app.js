@@ -33,7 +33,17 @@ app.use(cors({
 }));
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
-app.use(fileUpload());
+app.use(fileUpload({
+  limits: {
+    fileSize: 10 * 1024 * 1024,
+    fieldSize: 48 * 1024,
+    files: 1,
+    fields: 3,
+    parts: 4
+  },
+  abortOnLimit: true,
+  responseOnLimit: 'Uploaded file exceeds the 10 MB limit'
+}));
 app.use(passport.initialize());
 
 app.get('/about', (req, res) => {

@@ -1,5 +1,15 @@
 // controllers/atsController.js
 import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
+import { GEMINI_API_KEY } from '../config/env.js';
+import {
+    MAX_JOB_DESCRIPTION_LENGTH,
+    MAX_RESUME_TEXT_LENGTH,
+    describeGeminiFailure,
+    reviewResumeForJob
+} from '../services/geminiService.js';
+
+const MAX_PDF_SIZE_BYTES = 10 * 1024 * 1024;
+const MAX_PDF_PAGES = 20;
 
 // Enhanced Local ATS scoring algorithm
 export const analyzeResumeLocally = (resumeText) => {
@@ -219,44 +229,99 @@ export const checkATSScore = async (req, res) => {
         if (!resumeFile) {
             return res.status(400).json({ message: 'Resume file is required' });
         }
+        if (resumeFile.size > MAX_PDF_SIZE_BYTES) {
+            return res.status(413).json({ message: 'Resume PDF must be 10 MB or smaller' });
+        }
+        if (!Buffer.isBuffer(resumeFile.data)) {
+            return res.status(400).json({ message: 'Could not read the uploaded PDF' });
+        }
+        const pdfHeaderOffset = resumeFile.data.indexOf(Buffer.from('%PDF-'));
+        if (resumeFile.mimetype !== 'application/pdf' || pdfHeaderOffset < 0 || pdfHeaderOffset > 1024) {
+            return res.status(400).json({ message: 'Upload a valid PDF file' });
+        }
+
+        const jobDescription = typeof req.body?.jobDescription === 'string'
+            ? req.body.jobDescription.trim()
+            : '';
+        if (jobDescription.length > MAX_JOB_DESCRIPTION_LENGTH) {
+            return res.status(413).json({ message: 'Job description exceeds the 12,000 character limit' });
+        }
+        const aiConsent = req.body?.aiConsent === 'true';
+        const adultConfirmed = req.body?.adultConfirmed === 'true';
 
         let resumeText = '';
 
-        // Extract text from PDF
-        if (resumeFile.mimetype === 'application/pdf') {
-            try {
-                // Convert Buffer to Uint8Array
-                const uint8Array = new Uint8Array(resumeFile.data);
-                const loadingTask = pdfjsLib.getDocument({ data: uint8Array });
-                const pdf = await loadingTask.promise;
-                
-                for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
-                    const page = await pdf.getPage(pageNum);
-                    const textContent = await page.getTextContent();
-                    const pageText = textContent.items.map(item => item.str).join(' ');
-                    resumeText += pageText + '\n';
-                }
-                
-                console.log('PDF Parsed - Extracted text length:', resumeText.length);
-            } catch (pdfError) {
-                console.error('PDF parsing error:', pdfError);
-                return res.status(400).json({ message: 'Failed to parse PDF file. Please ensure it is a valid PDF.' });
+        try {
+            const uint8Array = new Uint8Array(resumeFile.data);
+            const loadingTask = pdfjsLib.getDocument({ data: uint8Array });
+            const pdf = await loadingTask.promise;
+            if (pdf.numPages > MAX_PDF_PAGES) {
+                await loadingTask.destroy();
+                return res.status(413).json({ message: `Resume PDF must have ${MAX_PDF_PAGES} pages or fewer` });
             }
-        } else {
-            return res.status(400).json({ message: 'Only PDF files are supported' });
+
+            for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+                const page = await pdf.getPage(pageNum);
+                const textContent = await page.getTextContent();
+                resumeText += `${textContent.items.map((item) => item.str).join(' ')}\n`;
+                if (resumeText.length > MAX_RESUME_TEXT_LENGTH) {
+                    await loadingTask.destroy();
+                    return res.status(413).json({ message: 'Extracted resume text exceeds the analysis limit' });
+                }
+            }
+            await loadingTask.destroy();
+        } catch (pdfError) {
+            console.error('PDF parsing error:', pdfError.message);
+            return res.status(400).json({ message: 'Could not read this PDF. Please upload a valid, text-based resume PDF.' });
         }
 
         if (!resumeText || resumeText.trim().length === 0) {
-            console.log('Empty resume text - PDF:', resumeFile.name, 'Size:', resumeFile.size);
-            return res.status(400).json({ message: 'Resume text is required' });
+            return res.status(400).json({ message: 'No selectable text was found. Scanned PDFs need OCR before analysis.' });
         }
 
-        // Use local analysis instead of external API
         const atsAnalysis = analyzeResumeLocally(resumeText);
+        let jobMatch = null;
+        let aiStatus = {
+            code: 'not_requested',
+            message: 'Gemini review was not requested. Add a job description and opt in for a separate job-match analysis.'
+        };
+
+        if (jobDescription) {
+            if (!aiConsent || !adultConfirmed) {
+                aiStatus = {
+                    code: 'consent_required',
+                    message: 'Job-specific Gemini analysis was not run. Confirm you are 18+ and consent to send anonymized resume text and the job description.'
+                };
+            } else if (!GEMINI_API_KEY) {
+                aiStatus = {
+                    code: 'not_configured',
+                    message: 'Local ATS analysis is complete. Gemini is not configured on this server.'
+                };
+            } else {
+                try {
+                    jobMatch = await reviewResumeForJob(resumeText, jobDescription);
+                    aiStatus = {
+                        code: 'complete',
+                        message: 'Gemini analysis is complete. Review suggestions before using them.'
+                    };
+                } catch (error) {
+                    console.error('Gemini resume review failed:', error.message);
+                    const aiFailure = describeGeminiFailure(error);
+                    return res.status(502).json({
+                        success: false,
+                        message: 'Gemini review could not run, but your local ATS score is ready.',
+                        atsScore: atsAnalysis,
+                        aiStatus: aiFailure
+                    });
+                }
+            }
+        }
 
         res.json({
             success: true,
-            atsScore: atsAnalysis
+            atsScore: atsAnalysis,
+            jobMatch,
+            aiStatus
         });
 
     } catch (error) {

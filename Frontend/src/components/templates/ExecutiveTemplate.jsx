@@ -9,16 +9,10 @@ const parseLines = (text) => {
 const ExecutiveTemplate = ({ resumeData }) => {
     return (
         <div className="executive-resume">
-            {/* Prestige Header Bar */}
-            <div className="exec-prestige-bar"></div>
-            
             <div className="exec-wrapper">
                 {/* Left Column - Profile */}
                 <aside className="exec-sidebar">
                     <div className="exec-profile">
-                        <div className="exec-avatar">
-                            {(resumeData.name || 'YN').charAt(0).toUpperCase()}
-                        </div>
                         <h1>{resumeData.name || 'Your Name'}</h1>
                         <p className="exec-title">{resumeData.degree || 'Professional'}</p>
                     </div>
@@ -26,9 +20,9 @@ const ExecutiveTemplate = ({ resumeData }) => {
                     {/* Contact Section */}
                     <div className="exec-section">
                         <h3>Contact</h3>
-                        {resumeData.email && <p>✉ <a href={`mailto:${resumeData.email}`}>{resumeData.email}</a></p>}
-                        {resumeData.phone && <p>☎ {resumeData.phone}</p>}
-                        {resumeData.location && <p>📍 {resumeData.location}</p>}
+                        {resumeData.email && <p><a href={`mailto:${resumeData.email}`}>{resumeData.email}</a></p>}
+                        {resumeData.phone && <p>{resumeData.phone}</p>}
+                        {resumeData.location && <p>{resumeData.location}</p>}
                     </div>
 
                     {/* Skills Section */}

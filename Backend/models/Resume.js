@@ -26,6 +26,7 @@ const resumeSchema = new mongoose.Schema(
     achievements: { type: String, trim: true },
     certifications: { type: String, trim: true },
     languages: { type: String, trim: true },
+    latexSource: { type: String, default: '' },
     template: { type: String, default: 'classic', trim: true }
   },
   {

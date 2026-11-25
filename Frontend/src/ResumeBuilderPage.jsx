@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { lazy, Suspense, useState, useRef, useEffect, useCallback } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
@@ -10,8 +10,11 @@ import ScaledPaper from './components/ScaledPaper';
 import { ToastRegion } from './components/Toast';
 import { useToast } from './components/useToast';
 import { getTemplate } from './data/templates';
+import { generateLatexSource } from './utils/latex';
 import { API_BASE_URL, authHeaders } from './utils/auth';
 import './ResumeBuilder.css';
+
+const LatexWorkspace = lazy(() => import('./components/LatexWorkspace'));
 
 const ResumeBuilderPage = () => {
     const [searchParams, setSearchParams] = useSearchParams();
@@ -34,6 +37,7 @@ const ResumeBuilderPage = () => {
         achievements: '',
         certifications: '',
         languages: '',
+        latexSource: '',
         template: templateId
     });
 
@@ -42,6 +46,7 @@ const ResumeBuilderPage = () => {
     const [downloading, setDownloading] = useState(false);
     const [dirty, setDirty] = useState(false);
     const [view, setView] = useState('edit');
+    const [editorMode, setEditorMode] = useState('form');
     const previewRef = useRef(null);
     const { toasts, showToast } = useToast();
 
@@ -59,7 +64,7 @@ const ResumeBuilderPage = () => {
             });
             if (response.ok) {
                 const data = await response.json();
-                setResumeData(data);
+                setResumeData({ latexSource: '', ...data });
                 setDirty(false);
             } else {
                 showToast('Could not load this resume', 'error');
@@ -84,6 +89,17 @@ const ResumeBuilderPage = () => {
         next.set('template', nextId);
         setSearchParams(next, { replace: true });
         if (resumeId) setDirty(true);
+    };
+
+    const handleEditorModeChange = (mode) => {
+        if (mode === 'latex' && !resumeData.latexSource?.trim()) {
+            updateResumeData((prev) => ({
+                ...prev,
+                latexSource: generateLatexSource(prev),
+            }));
+        }
+        setEditorMode(mode);
+        setView('edit');
     };
 
     const handleSave = async () => {
@@ -184,6 +200,9 @@ const ResumeBuilderPage = () => {
             <EditorControls
                 title={resumeData.name?.trim() || 'Untitled resume'}
                 status={status}
+                editorMode={editorMode}
+                editorModeDisabled={loading}
+                onEditorModeChange={handleEditorModeChange}
                 templateId={templateId}
                 onTemplateChange={handleTemplateChange}
                 onSave={handleSave}
@@ -196,38 +215,50 @@ const ResumeBuilderPage = () => {
             />
 
             <div className="ed-panes">
-                <div className="ed-form-pane">
-                    {loading ? (
-                        <div className="ed-form-loading">
-                            {[0, 1, 2, 3, 4].map((i) => (
-                                <div key={i} className="ui-skeleton" style={{ height: i === 0 ? 220 : 68 }} />
-                            ))}
+                {editorMode === 'latex' ? (
+                    <Suspense fallback={<div className="ed-form-loading" role="status">Loading LaTeX editor…</div>}>
+                        <LatexWorkspace
+                            source={resumeData.latexSource || ''}
+                            onSourceChange={(latexSource) => updateResumeData((prev) => ({ ...prev, latexSource }))}
+                            resumeName={resumeData.name}
+                        />
+                    </Suspense>
+                ) : (
+                    <>
+                        <div className="ed-form-pane">
+                            {loading ? (
+                                <div className="ed-form-loading">
+                                    {[0, 1, 2, 3, 4].map((i) => (
+                                        <div key={i} className="ui-skeleton" style={{ height: i === 0 ? 220 : 68 }} />
+                                    ))}
+                                </div>
+                            ) : (
+                                <ResumeForm
+                                    resumeData={resumeData}
+                                    setResumeData={updateResumeData}
+                                    onSave={handleSave}
+                                    saving={saving}
+                                />
+                            )}
                         </div>
-                    ) : (
-                        <ResumeForm
-                            resumeData={resumeData}
-                            setResumeData={updateResumeData}
-                            onSave={handleSave}
-                            saving={saving}
-                        />
-                    )}
-                </div>
 
-                <div className="ed-preview-pane" aria-label="Resume preview">
-                    <div className="ed-preview-meta">
-                        <span>
-                            <span className="ed-preview-dot" style={{ background: getTemplate(templateId).color }} />
-                            {getTemplate(templateId).name}
-                        </span>
-                        <span>Live preview</span>
-                    </div>
-                    <ScaledPaper paperRef={previewRef}>
-                        <ResumePreview
-                            resumeData={resumeData}
-                            templateId={templateId}
-                        />
-                    </ScaledPaper>
-                </div>
+                        <div className="ed-preview-pane" aria-label="Resume preview">
+                            <div className="ed-preview-meta">
+                                <span>
+                                    <span className="ed-preview-dot" style={{ background: getTemplate(templateId).color }} />
+                                    {getTemplate(templateId).name}
+                                </span>
+                                <span>Live preview</span>
+                            </div>
+                            <ScaledPaper paperRef={previewRef}>
+                                <ResumePreview
+                                    resumeData={resumeData}
+                                    templateId={templateId}
+                                />
+                            </ScaledPaper>
+                        </div>
+                    </>
+                )}
             </div>
 
             <ToastRegion toasts={toasts} />

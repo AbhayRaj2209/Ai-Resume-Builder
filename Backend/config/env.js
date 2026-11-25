@@ -17,6 +17,7 @@ const SANITISE = [
   'CLIENT_URL', 'BACKEND_URL', 'CORS_ORIGINS',
   'GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'GOOGLE_CALLBACK_URL',
   'GITHUB_CLIENT_ID', 'GITHUB_CLIENT_SECRET', 'GITHUB_CALLBACK_URL',
+  'GEMINI_API_KEY', 'GEMINI_MODEL',
   'EMAIL_USER', 'EMAIL_PASS',
 ];
 
@@ -36,6 +37,10 @@ const PLACEHOLDER = /^(your[_-]|changeme|xxx|<)/i;
 const isRealValue = (value) => Boolean(value) && !PLACEHOLDER.test(value);
 
 export const PORT = process.env.PORT || 5000;
+export const GEMINI_API_KEY = isRealValue(process.env.GEMINI_API_KEY)
+  ? process.env.GEMINI_API_KEY
+  : '';
+export const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
 export const CLIENT_URL = stripTrailingSlash(process.env.CLIENT_URL || 'http://localhost:5173');
 export const BACKEND_URL = stripTrailingSlash(process.env.BACKEND_URL || `http://localhost:${PORT}`);
 
@@ -74,6 +79,9 @@ export const validateEnv = () => {
   if (isProduction && /localhost/.test(BACKEND_URL)) {
     console.warn('BACKEND_URL points to localhost in production — OAuth callbacks will fail. Set it to your deployed API URL.');
   }
+  console.log(GEMINI_API_KEY
+    ? `Gemini resume review: enabled (${GEMINI_MODEL})`
+    : 'Gemini resume review: disabled (set GEMINI_API_KEY to enable)');
 
   for (const [provider, cfg] of Object.entries(oauthConfig)) {
     console.log(cfg.enabled

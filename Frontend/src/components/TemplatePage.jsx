@@ -29,7 +29,7 @@ const TemplatePage = () => {
                 <div>
                     <span className="ui-eyebrow">Templates</span>
                     <h1>Choose a template</h1>
-                    <p>Every template is ATS-friendly and fully editable. You can switch templates at any time from the editor.</p>
+                    <p>Choose a clean black-and-white layout, then edit your details and preview the resume as you build.</p>
                 </div>
             </header>
 

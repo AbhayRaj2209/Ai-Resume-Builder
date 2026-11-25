@@ -26,9 +26,9 @@ const getScoreLabel = (score) => {
 };
 
 const getScoreSummary = (score) => {
-    if (score >= 80) return 'Your resume is well-optimized for applicant tracking systems.';
-    if (score >= 60) return 'A solid base — a few targeted changes will improve your chances.';
-    return 'Several issues may stop ATS software from reading your resume correctly.';
+    if (score >= 80) return 'Your resume has strong structure and content signals. This is guidance, not an ATS or hiring prediction.';
+    if (score >= 60) return 'A solid base — a few targeted changes may improve readability and completeness.';
+    return 'Some structure or content improvements may help applicant tracking systems read your resume.';
 };
 
 const ScoreRing = ({ score }) => {
@@ -69,6 +69,8 @@ const ATSScoreChecker = () => {
     const [loading, setLoading] = useState(false);
     const [result, setResult] = useState(null);
     const [pdfFile, setPdfFile] = useState(null);
+    const [jobDescription, setJobDescription] = useState('');
+    const [aiConsent, setAiConsent] = useState(false);
     const [error, setError] = useState('');
     const [dragging, setDragging] = useState(false);
     const inputRef = useRef(null);
@@ -116,6 +118,9 @@ const ATSScoreChecker = () => {
         try {
             const formData = new FormData();
             formData.append('resume', pdfFile);
+            formData.append('jobDescription', jobDescription);
+            formData.append('aiConsent', String(aiConsent));
+            formData.append('adultConfirmed', String(aiConsent));
 
             const response = await fetch(`${API_BASE_URL}/api/ats/check`, {
                 method: 'POST',
@@ -123,15 +128,34 @@ const ATSScoreChecker = () => {
                 body: formData,
             });
 
-            const data = await response.json();
+            const responseBody = await response.text();
+            let data;
+            try {
+                data = JSON.parse(responseBody);
+            } catch {
+                data = { message: responseBody };
+            }
 
             if (data.success) {
-                setResult(data.atsScore);
+                setResult({
+                    ...data.atsScore,
+                    jobMatch: data.jobMatch || null,
+                    aiStatus: data.aiStatus || null,
+                });
                 requestAnimationFrame(() => {
                     document.getElementById('ats-results')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                 });
             } else {
-                setError(`Failed to analyze resume: ${data.message || 'Unknown error'}`);
+                if (data.atsScore) {
+                    setResult({
+                        ...data.atsScore,
+                        jobMatch: null,
+                        aiStatus: data.aiStatus || null,
+                    });
+                }
+                setError(data.atsScore
+                    ? (data.message || 'Gemini review failed, but your local score is ready.')
+                    : `Failed to analyze resume: ${data.message || 'Unknown error'}`);
             }
         } catch (err) {
             console.error('Error checking ATS score:', err);
@@ -147,7 +171,10 @@ const ATSScoreChecker = () => {
                 <div>
                     <span className="ui-eyebrow">ATS Score Checker</span>
                     <h1>How well will your resume parse?</h1>
-                    <p>Upload your resume as a PDF to get an AI-powered compatibility score, plus strengths and specific fixes.</p>
+                    <p>
+                        Your local readiness score always runs. Gemini provides a separate job-match review only when
+                        you add a job description, opt in, and configure the backend API key.
+                    </p>
                 </div>
             </header>
 
@@ -195,6 +222,42 @@ const ATSScoreChecker = () => {
                     </div>
                 )}
 
+                <div className="ats-job-description">
+                    <label className="ui-label" htmlFor="ats-job-description">
+                        Target job description <span className="ats-optional">(optional)</span>
+                    </label>
+                    <textarea
+                        id="ats-job-description"
+                        className="ui-textarea"
+                        rows={5}
+                        maxLength={12000}
+                        value={jobDescription}
+                        onChange={(e) => setJobDescription(e.target.value)}
+                        placeholder="Paste the job description to see role-specific keyword matches and improvement suggestions."
+                    />
+                    <span className="ui-hint">{jobDescription.length.toLocaleString()} / 12,000 characters</span>
+                </div>
+
+                <label className="ats-ai-consent">
+                    <input
+                        type="checkbox"
+                        checked={aiConsent}
+                        onChange={(e) => setAiConsent(e.target.checked)}
+                        disabled={!jobDescription.trim() || loading}
+                    />
+                    <span>
+                        I am 18 or older and consent to send the extracted resume text and job description to Gemini.
+                        I will use anonymized/test data only. Free-tier access depends on Google project eligibility;
+                        if billing is required, paid usage may incur charges. Review Google’s{' '}
+                        <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noreferrer">
+                            terms
+                        </a>{' '}
+                        and <a href="https://aistudio.google.com/billing" target="_blank" rel="noreferrer">
+                            billing information
+                        </a>.
+                    </span>
+                </label>
+
                 {error && (
                     <div className="ui-alert ui-alert--error" role="alert">
                         <Icon name="alert" size={18} />
@@ -204,7 +267,7 @@ const ATSScoreChecker = () => {
 
                 <div className="ats-upload-foot">
                     <p className="ats-privacy">
-                        <Icon name="shield" size={15} /> Your file is only used to generate this analysis.
+                        <Icon name="shield" size={15} /> Local scoring is the default. Gemini is only called with the opt-in above.
                     </p>
                     <button
                         type="button"
@@ -230,7 +293,7 @@ const ATSScoreChecker = () => {
                     <span className="ui-spinner ui-spinner--lg" />
                     <div>
                         <strong>Reading your resume…</strong>
-                        <p>Our AI is checking structure, keywords and formatting. This usually takes a few seconds.</p>
+                        <p>Checking structure and content locally{aiConsent ? ' and preparing the optional Gemini review' : ''}.</p>
                     </div>
                 </div>
             )}
@@ -241,13 +304,72 @@ const ATSScoreChecker = () => {
                         <ScoreRing score={result.score} />
                         <div className="ats-summary-text">
                             <span className="ats-score-badge">{getScoreLabel(result.score)}</span>
-                            <h2>Your ATS score is {result.score}</h2>
+                            <h2>Resume readiness score: {result.score}/100</h2>
                             <p>{getScoreSummary(result.score)}</p>
                             <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={clearFile}>
                                 <Icon name="refresh" size={15} /> Check another resume
                             </button>
                         </div>
                     </div>
+
+                    {result.aiStatus?.message && (
+                        <div className={`ats-ai-status ats-ai-status--${result.aiStatus.code}`} role="status">
+                            {result.aiStatus.message}
+                            {result.aiStatus.code === 'billing_required' && (
+                                <>
+                                    {' '}
+                                    <a href="https://aistudio.google.com/billing" target="_blank" rel="noreferrer">
+                                        Manage Google AI Studio billing
+                                    </a>
+                                </>
+                            )}
+                        </div>
+                    )}
+
+                    {result.jobMatch && (
+                        <>
+                            <div className="ats-panel ats-panel--info ui-card">
+                                <h3><span><Icon name="target" size={18} /></span> Job description match</h3>
+                                <p className="ats-job-match-score">{result.jobMatch.jobMatchScore}/100</p>
+                                <p className="ats-panel-text">{result.jobMatch.summary}</p>
+                                <p className="ats-ai-disclaimer">Gemini estimate, separate from the local readiness score; not a hiring prediction.</p>
+                            </div>
+
+                            <div className="ats-grid">
+                                <div className="ats-panel ats-panel--good ui-card">
+                                    <h3><span><Icon name="checkCircle" size={18} /></span> Matched job keywords</h3>
+                                    <ResultList items={result.jobMatch.matchedKeywords} empty="No strong keyword matches were identified." />
+                                </div>
+                                <div className="ats-panel ats-panel--warn ui-card">
+                                    <h3><span><Icon name="alert" size={18} /></span> Keywords to consider</h3>
+                                    <ResultList items={result.jobMatch.missingKeywords} empty="No important missing keywords were identified." />
+                                </div>
+                            </div>
+
+                            {result.jobMatch.improvementSuggestions?.length > 0 && (
+                                <div className="ats-panel ats-panel--accent ats-panel--wide ui-card">
+                                    <h3><span><Icon name="edit" size={18} /></span> Resume improvement suggestions</h3>
+                                    <p className="ats-panel-text ats-ai-disclaimer">
+                                        Suggestions are drafts grounded in your resume. Verify every detail and metric before using them.
+                                    </p>
+                                    <div className="ats-rewrite-list">
+                                        {result.jobMatch.improvementSuggestions.map((suggestion, index) => (
+                                            <article className="ats-rewrite" key={`${suggestion.section}-${index}`}>
+                                                <h4>{suggestion.section}</h4>
+                                                {suggestion.original && (
+                                                    <p><strong>Current:</strong> {suggestion.original}</p>
+                                                )}
+                                                {suggestion.rewrite
+                                                    ? <p><strong>Suggested rewrite:</strong> {suggestion.rewrite}</p>
+                                                    : <p><strong>Next step:</strong> {suggestion.reason}</p>}
+                                                {suggestion.rewrite && <p className="ats-rewrite-reason">{suggestion.reason}</p>}
+                                            </article>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+                        </>
+                    )}
 
                     <div className="ats-grid">
                         <div className="ats-panel ats-panel--good ui-card">

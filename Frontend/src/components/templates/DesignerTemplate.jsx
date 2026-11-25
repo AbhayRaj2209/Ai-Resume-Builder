@@ -23,12 +23,6 @@ const DesignerTemplate = ({ resumeData }) => {
                         {resumeData.location && <span>{resumeData.location}</span>}
                     </div>
                 </div>
-                <div className="designer-accent-bars">
-                    <div className="bar" style={{ backgroundColor: '#c026d3' }}></div>
-                    <div className="bar" style={{ backgroundColor: '#0891b2' }}></div>
-                    <div className="bar" style={{ backgroundColor: '#ea580c' }}></div>
-                    <div className="bar" style={{ backgroundColor: '#06b6d4' }}></div>
-                </div>
             </header>
 
             <div className="designer-body">
@@ -51,8 +45,8 @@ const DesignerTemplate = ({ resumeData }) => {
                     {(resumeData.linkedin || resumeData.github) && (
                         <section className="designer-links-section">
                             <h3 className="designer-section-title">Connect</h3>
-                            {resumeData.linkedin && <a href={resumeData.linkedin} target="_blank" rel="noopener noreferrer" className="designer-link">🎨 LinkedIn</a>}
-                            {resumeData.github && <a href={resumeData.github} target="_blank" rel="noopener noreferrer" className="designer-link">🔗 Portfolio</a>}
+                            {resumeData.linkedin && <a href={resumeData.linkedin} target="_blank" rel="noopener noreferrer" className="designer-link">LinkedIn</a>}
+                            {resumeData.github && <a href={resumeData.github} target="_blank" rel="noopener noreferrer" className="designer-link">Portfolio</a>}
                         </section>
                     )}
                 </aside>
@@ -80,7 +74,7 @@ const DesignerTemplate = ({ resumeData }) => {
                                             <div className="designer-project-header">
                                                 <h4>{proj.title}</h4>
                                                 {proj.github && (
-                                                    <a href={proj.github} target="_blank" rel="noopener noreferrer" className="designer-project-link">→</a>
+                                                    <a href={proj.github} target="_blank" rel="noopener noreferrer" className="designer-project-link">Project link</a>
                                                 )}
                                             </div>
                                             <p className="designer-project-desc">{proj.description}</p>

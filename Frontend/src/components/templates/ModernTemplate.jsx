@@ -10,11 +10,6 @@ const ModernTemplate = ({ resumeData }) => {
     return (
         <div className="modern-resume">
             <aside className="modern-side">
-                <div className="side-profile">
-                    <div className="side-name">{resumeData.name || 'Your Name'}</div>
-                    <div className="side-role">{resumeData.degree || ''}</div>
-                </div>
-
                 <div className="side-block">
                     <h4>Contact</h4>
                     <p>{resumeData.phone}</p>
