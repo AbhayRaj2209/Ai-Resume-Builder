@@ -1,22 +1,25 @@
-// src/components/TemplatePage.jsx
+// src/components/TemplatePage.jsx — template gallery with live previews and colour choice
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Icon from './Icon';
-import TemplateThumb from './TemplateThumb';
+import TemplatePreview from './TemplatePreview';
+import AccentPicker from './AccentPicker';
 import { templates, categories } from '../data/templates';
 import './TemplatePage.css';
 
 const TemplatePage = () => {
     const navigate = useNavigate();
     const [selectedCategory, setSelectedCategory] = useState('All');
+    const [accent, setAccent] = useState('');
 
     const filteredTemplates = selectedCategory === 'All'
         ? templates
         : templates.filter((t) => t.category === selectedCategory);
 
     const handleTemplateSelect = (templateId) => {
-        // Navigate to the editor, passing the template ID
-        navigate(`/editor?template=${templateId}`);
+        const params = new URLSearchParams({ template: templateId });
+        if (accent) params.set('accent', accent);
+        navigate(`/editor?${params}`);
     };
 
     return (
@@ -29,7 +32,10 @@ const TemplatePage = () => {
                 <div>
                     <span className="ui-eyebrow">Templates</span>
                     <h1>Choose a template</h1>
-                    <p>Choose a clean black-and-white layout, then edit your details and preview the resume as you build.</p>
+                    <p>
+                        {templates.length} professionally designed layouts. Pick a colour to preview every
+                        template in it — you can change template, colour and spacing any time in the editor.
+                    </p>
                 </div>
             </header>
 
@@ -47,9 +53,10 @@ const TemplatePage = () => {
                         </button>
                     ))}
                 </div>
-                <span className="tpl-count">
-                    {filteredTemplates.length} {filteredTemplates.length === 1 ? 'template' : 'templates'}
-                </span>
+                <div className="tpl-colour">
+                    <span className="tpl-colour-label">Colour</span>
+                    <AccentPicker value={accent} onChange={setAccent} allowDefault size="sm" />
+                </div>
             </div>
 
             <div className="tpl-grid">
@@ -57,13 +64,18 @@ const TemplatePage = () => {
                     <button
                         key={template.id}
                         type="button"
-                        className="tpl-card tt-hover"
-                        style={{ '--tpl-color': template.color, animationDelay: `${i * 40}ms` }}
+                        className="tpl-card"
+                        style={{ '--tpl-color': accent || template.color, animationDelay: `${i * 40}ms` }}
                         onClick={() => handleTemplateSelect(template.id)}
                         aria-label={`Use ${template.name} template`}
                     >
                         <div className="tpl-preview">
-                            <TemplateThumb layout={template.layout} color={template.color} />
+                            <TemplatePreview
+                                templateId={template.id}
+                                theme={accent ? { accent } : undefined}
+                                className="tpl-paper"
+                            />
+                            {template.isNew && <span className="tpl-new">New</span>}
                             <span className="tpl-use">
                                 Use template <Icon name="arrowRight" size={16} />
                             </span>
@@ -77,6 +89,14 @@ const TemplatePage = () => {
                                 </span>
                             </div>
                             <p>{template.description}</p>
+                            <ul className="tpl-tags">
+                                {template.tags.filter((tag) => tag !== 'New').map((tag) => (
+                                    <li key={tag} className={tag === 'ATS-friendly' ? 'is-ats' : ''}>
+                                        {tag === 'ATS-friendly' && <Icon name="shield" size={12} />}
+                                        {tag}
+                                    </li>
+                                ))}
+                            </ul>
                         </div>
                     </button>
                 ))}

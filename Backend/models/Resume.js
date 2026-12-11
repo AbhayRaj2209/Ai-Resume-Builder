@@ -4,6 +4,7 @@ import mongoose from 'mongoose';
 const resumeSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true },
+    headline: { type: String, trim: true, default: '' },
     email: {
       type: String,
       required: true,
@@ -27,7 +28,15 @@ const resumeSchema = new mongoose.Schema(
     certifications: { type: String, trim: true },
     languages: { type: String, trim: true },
     latexSource: { type: String, default: '' },
-    template: { type: String, default: 'classic', trim: true }
+    template: { type: String, default: 'classic', trim: true },
+    // Empty accentColor means "use the template's default colour"
+    accentColor: {
+      type: String,
+      trim: true,
+      default: '',
+      match: [/^(#[0-9a-fA-F]{6})?$/, 'Accent colour must be a hex value like #2563eb']
+    },
+    density: { type: String, enum: ['compact', 'normal', 'relaxed'], default: 'normal' }
   },
   {
     timestamps: true,

@@ -1,0 +1,51 @@
+/* Bold Statement — accent header block, dark contact bar, chunky heading bars */
+.rt--bold {
+  --rt-head-font: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  padding: 0;
+}
+
+.bold-header {
+  padding: calc(var(--rt-pad) * 0.8) var(--rt-pad) calc(var(--rt-pad) * 0.55);
+  background: var(--rt-accent);
+  color: #fff;
+}
+.rt--bold h1 {
+  font-size: 3.4em;
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+  color: #fff;
+}
+.rt--bold .rt-headline { margin-top: 10px; color: #fff; font-size: 1.2em; font-weight: 500; opacity: 0.92; }
+
+.bold-contact-bar { padding: 9px var(--rt-pad); background: #15171c; }
+.rt--bold .rt-contacts { color: #fff; gap: 3px 18px; font-size: 0.84em; }
+
+.bold-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 222px;
+  gap: 32px;
+  padding: calc(var(--rt-pad) * 0.75) var(--rt-pad) var(--rt-pad);
+}
+
+.rt--bold .rt-heading {
+  display: inline-block;
+  padding-bottom: 3px;
+  margin-bottom: 9px;
+  font-size: 1.12em;
+  letter-spacing: 0.04em;
+  color: var(--rt-ink);
+  border-bottom: 4px solid var(--rt-accent);
+}
+
+.rt--bold .rt-entry-title { font-family: var(--rt-head-font); font-size: 1.12em; }
+.rt--bold main .rt-entry-sub { color: var(--rt-accent); font-weight: 600; }
+.rt--bold .rt-entry-date { font-weight: 600; color: var(--rt-ink); }
+
+.bold-side .rt-entry-head { flex-direction: column; gap: 0; }
+.bold-side .rt-entry-title { font-size: 1em; }
+.bold-side .rt-entry-date { font-weight: 500; color: var(--rt-muted); font-size: 0.85em; }
+.bold-side .rt-tag { background: var(--rt-accent); color: #fff; border-radius: 3px; }
+.bold-side .rt-skill-label { text-transform: uppercase; font-size: 0.75em; letter-spacing: 0.08em; color: var(--rt-muted); }
+.bold-side .rt-bullets li { font-size: 0.93em; }

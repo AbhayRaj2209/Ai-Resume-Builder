@@ -8,7 +8,7 @@ Smart Resume Builder is a full-stack resume editor for creating, saving, preview
 
 - Create and edit resumes with a live preview
 - Edit LaTeX source with syntax highlighting, automatic browser-based PDF compilation, and `.tex` export
-- Choose from multiple logo-free, black-and-white resume templates
+- Choose from 12 logo-free resume templates with live previews, accent colours and spacing controls
 - Create a compact, single-column LaTeX resume from the form and refine the source before exporting a PDF
 - Save, update, list, and delete resumes
 - Export resumes to PDF
@@ -48,7 +48,7 @@ flowchart LR
 flowchart TD
     Start[Create or open a resume] --> Form[Edit form fields]
     Form --> Template[Choose a template]
-    Template --> Preview[Review live monochrome preview]
+    Template --> Preview[Review live preview]
     Preview --> Export{Choose output}
     Export -->|Print / PDF| File[Download or print resume]
     Form -->|LaTeX mode| Source[Edit generated .tex source]

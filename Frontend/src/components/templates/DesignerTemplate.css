@@ -1,301 +1,90 @@
-/* Designer Creative Portfolio Resume Template */
-
-.designer-resume {
-    width: 100%;
-    max-width: 8.5in;
-    height: 11in;
-    margin: 0 auto;
-    background: #fafafa;
-    color: #1a1a1a;
-    font-family: 'Trebuchet MS', sans-serif;
-    font-size: 10px;
-    line-height: 1.6;
-    display: flex;
-    flex-direction: column;
+/* Design Portfolio — solid accent sidebar, display type, timeline entries */
+.rt--designer {
+  --rt-head-font: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr);
+  padding: 0;
 }
 
-/* Header Section */
-.designer-header {
-    background: white;
-    padding: 0;
+.designer-side {
+  padding: var(--rt-pad) 24px;
+  background: var(--rt-accent);
+  color: #fff;
 }
-
-.designer-accent-line {
-    height: 6px;
-    background: linear-gradient(90deg, #c026d3 0%, #0891b2 25%, #ea580c 50%, #06b6d4 75%, #c026d3 100%);
+.designer-monogram {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  margin-bottom: calc(var(--rt-gap) * 1.4);
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  border-radius: 50%;
+  font-family: var(--rt-head-font);
+  font-size: 1.9em;
+  font-weight: 700;
+  letter-spacing: 0.02em;
 }
-
-.designer-header-content {
-    padding: 25px 30px;
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
+.designer-side .rt-section + .rt-section { margin-top: calc(var(--rt-gap) * 1.3); }
+.designer-side .rt-heading { color: #fff; opacity: 0.75; font-size: 0.8em; letter-spacing: 0.16em; }
+.designer-side .rt-contacts { flex-direction: column; gap: 7px; color: #fff; font-size: 0.86em; }
+.designer-side .rt-contact { align-items: flex-start; }
+.designer-side .rt-icon { margin-top: 2px; }
+.designer-side .rt-plain-list li { position: relative; padding-left: 14px; }
+.designer-side .rt-plain-list li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: calc(var(--rt-lh) * 0.5em - 3px);
+  width: 6px;
+  height: 6px;
+  border: 1.5px solid #fff;
+  border-radius: 50%;
 }
+.designer-side .rt-text,
+.designer-side .rt-bullets li { font-size: 0.92em; }
+.designer-side .rt-bullets li::before { background: #fff; }
 
-.designer-title-section h1 {
-    font-size: 24px;
-    margin: 0 0 5px 0;
-    font-weight: bold;
-    color: #1a1a1a;
-    letter-spacing: -0.5px;
+.designer-main { padding: var(--rt-pad) var(--rt-pad) var(--rt-pad) 36px; }
+.designer-header { margin-bottom: calc(var(--rt-gap) * 1.4); }
+.rt--designer h1 { font-size: 2.9em; font-weight: 700; letter-spacing: -0.03em; line-height: 1; }
+.rt--designer .rt-headline { margin-top: 8px; color: var(--rt-accent); font-weight: 600; letter-spacing: 0.02em; }
+
+.designer-main .rt-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--rt-ink);
+  font-size: 1.02em;
+  letter-spacing: 0.06em;
 }
+.designer-main .rt-heading::after { content: ''; flex: 1; height: 1px; background: var(--rt-accent-line); }
 
-.designer-subtitle {
-    font-size: 11px;
-    color: #666;
-    margin: 0;
-    font-weight: 500;
+/* timeline */
+.designer-main .rt-section--experience .rt-section-body,
+.designer-main .rt-section--education .rt-section-body {
+  border-left: 2px solid var(--rt-accent-tint);
+  margin-left: 4px;
 }
-
-.designer-contact {
-    display: flex;
-    gap: 12px;
-    font-size: 9px;
-    color: #666;
-    flex-wrap: wrap;
-    text-align: right;
+.designer-main .rt-section--experience .rt-entry,
+.designer-main .rt-section--education .rt-entry { position: relative; padding-left: 18px; }
+.designer-main .rt-section--experience .rt-entry::before,
+.designer-main .rt-section--education .rt-entry::before {
+  content: '';
+  position: absolute;
+  left: -6px;
+  top: 4px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid var(--rt-accent);
 }
-
-.designer-contact span {
-    background: #f0f0f0;
-    padding: 3px 8px;
-    border-radius: 3px;
+.designer-main .rt-entry-date {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--rt-accent-soft);
+  color: var(--rt-accent-dark);
+  font-weight: 600;
+  font-size: 0.8em;
 }
-
-.designer-accent-bars {
-    display: flex;
-    height: 4px;
-}
-
-.designer-accent-bars .bar {
-    flex: 1;
-}
-
-/* Body Layout */
-.designer-body {
-    display: flex;
-    flex: 1;
-    gap: 0;
-}
-
-/* Sidebar */
-.designer-sidebar {
-    width: 28%;
-    background: linear-gradient(135deg, #f5f5f5 0%, #efefef 100%);
-    padding: 25px 20px;
-    border-right: 2px dashed #ddd;
-}
-
-.designer-skill-section {
-    margin-bottom: 25px;
-}
-
-.designer-section-title {
-    font-size: 10px;
-    font-weight: bold;
-    color: #c026d3;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    margin: 0 0 12px 0;
-    padding-bottom: 8px;
-    border-bottom: 2px solid #c026d3;
-}
-
-.designer-skill-matrix {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-}
-
-.designer-skill-item {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 9px;
-    color: #333;
-}
-
-.designer-skill-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: #0891b2;
-    flex-shrink: 0;
-}
-
-.designer-links-section {
-    padding-top: 15px;
-    border-top: 2px dashed #ddd;
-}
-
-.designer-link {
-    display: block;
-    font-size: 9px;
-    color: #0891b2;
-    text-decoration: none;
-    margin-bottom: 6px;
-    padding: 6px 8px;
-    background: white;
-    border-radius: 3px;
-    transition: all 0.2s;
-    border-left: 2px solid #0891b2;
-}
-
-.designer-link:hover {
-    background: #e8f8fa;
-    transform: translateX(3px);
-}
-
-/* Main Content */
-.designer-main {
-    flex: 1;
-    padding: 25px 30px;
-    overflow-y: auto;
-}
-
-.designer-section {
-    margin-bottom: 20px;
-}
-
-.designer-main-title {
-    font-size: 12px;
-    font-weight: bold;
-    color: #1a1a1a;
-    margin: 0 0 5px 0;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-}
-
-.designer-title-underline {
-    height: 2px;
-    background: linear-gradient(90deg, #c026d3 0%, transparent 100%);
-    margin-bottom: 10px;
-}
-
-.designer-text {
-    font-size: 9px;
-    line-height: 1.6;
-    color: #555;
-    margin: 0;
-}
-
-/* Projects */
-.designer-projects {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
-.designer-project-card {
-    background: white;
-    border-left: 3px solid #ea580c;
-    padding: 10px 12px;
-    border-radius: 2px;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-}
-
-.designer-project-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 4px;
-}
-
-.designer-project-header h4 {
-    font-size: 10px;
-    font-weight: bold;
-    color: #1a1a1a;
-    margin: 0;
-}
-
-.designer-project-link {
-    font-size: 11px;
-    color: #ea580c;
-    text-decoration: none;
-}
-
-.designer-project-desc {
-    font-size: 8.5px;
-    color: #666;
-    margin: 0;
-    line-height: 1.5;
-}
-
-/* Timeline */
-.designer-timeline {
-    position: relative;
-    padding-left: 20px;
-}
-
-.designer-timeline-item {
-    position: relative;
-    margin-bottom: 10px;
-    display: flex;
-    gap: 12px;
-}
-
-.designer-timeline-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #06b6d4;
-    position: absolute;
-    left: -14px;
-    top: 3px;
-    border: 2px solid white;
-    box-shadow: 0 0 0 2px #06b6d4;
-}
-
-.designer-timeline-item p {
-    font-size: 9px;
-    color: #333;
-    margin: 0;
-}
-
-/* Highlights */
-.designer-highlight-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-}
-
-.designer-highlight-list li {
-    font-size: 9px;
-    color: #333;
-    padding-left: 12px;
-    position: relative;
-}
-
-.designer-highlight-list li:before {
-    content: "◆";
-    position: absolute;
-    left: 0;
-    color: #0891b2;
-}
-
-@media print {
-    .designer-resume {
-        box-shadow: none;
-        max-width: 100%;
-        height: auto;
-    }
-}
-
-@media (max-width: 900px) {
-    .designer-resume {
-        max-width: 100%;
-    }
-
-    .designer-body {
-        flex-direction: column;
-    }
-
-    .designer-sidebar {
-        width: 100%;
-        border-right: none;
-        border-bottom: 2px dashed #ddd;
-    }
-}
+.designer-main .rt-project-link { background: none; padding: 0; font-weight: 500; }

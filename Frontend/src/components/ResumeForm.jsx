@@ -140,6 +140,9 @@ const ResumeForm = ({ resumeData, setResumeData, onSave, saving = false }) => {
                 <Field id="rf-name" label="Full name" required>
                     {input('name', { placeholder: 'John Doe', required: true, autoComplete: 'name' })}
                 </Field>
+                <Field id="rf-headline" label="Professional title" hint="Shown under your name, e.g. “Senior Software Engineer”.">
+                    {input('headline', { placeholder: 'Software Engineer', autoComplete: 'organization-title' })}
+                </Field>
                 <div className="rf-row">
                     <Field id="rf-email" label="Email" required>
                         {input('email', { type: 'email', placeholder: 'john@example.com', required: true, autoComplete: 'email' })}

@@ -1,0 +1,57 @@
+/* Elegant Serif — display serif name, diamond ornament, centred headings flanked by rules */
+.rt--elegant {
+  --rt-font: 'Source Serif 4', Georgia, serif;
+  --rt-head-font: 'Playfair Display', 'Didot', Georgia, serif;
+  --rt-ink: #22201c;
+  --rt-muted: #6b6359;
+  --rt-pad: 58px;
+}
+.rt--elegant.rt--compact { --rt-pad: 44px; }
+
+.elegant-header { text-align: center; margin-bottom: calc(var(--rt-gap) * 1.2); }
+.rt--elegant h1 {
+  font-size: 2.6em;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.rt--elegant .rt-headline {
+  margin-top: 6px;
+  font-style: italic;
+  color: var(--rt-accent);
+  font-size: 1.15em;
+  font-weight: 400;
+}
+.elegant-ornament {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 12px auto 10px;
+  width: 180px;
+}
+.elegant-ornament::before,
+.elegant-ornament::after { content: ''; flex: 1; height: 1px; background: var(--rt-accent-line); }
+.elegant-ornament span { width: 7px; height: 7px; background: var(--rt-accent); transform: rotate(45deg); }
+.rt--elegant .rt-contacts { justify-content: center; letter-spacing: 0.02em; }
+
+.rt--elegant .rt-heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 10px;
+  font-size: 1.05em;
+  font-weight: 500;
+  letter-spacing: 0.26em;
+  color: var(--rt-accent);
+}
+.rt--elegant .rt-heading::before,
+.rt--elegant .rt-heading::after { content: ''; flex: 1; height: 1px; background: var(--rt-accent-line); }
+
+.rt--elegant .rt-summary { text-align: center; font-style: italic; padding: 0 30px; }
+.rt--elegant .rt-entry-title { font-family: var(--rt-head-font); font-size: 1.15em; font-weight: 600; }
+.rt--elegant .rt-entry-sub { font-style: italic; }
+.rt--elegant .rt-entry-date { font-style: italic; }
+.rt--elegant .rt-section--skills .rt-section-body,
+.rt--elegant .rt-section--languages .rt-section-body { text-align: center; }
+.rt--elegant .rt-bullets li::before { width: 5px; height: 5px; border-radius: 0; transform: rotate(45deg); }

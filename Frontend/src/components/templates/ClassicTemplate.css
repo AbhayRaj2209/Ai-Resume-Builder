@@ -1,118 +1,26 @@
-
-.pro-resume {
-    box-sizing: border-box;
-    width: 100%;
-    max-width: 8.5in;
-    min-height: 11in;
-    margin: 0 auto;
-    padding: 0.58in;
-    background: #fff;
-    color: #111;
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 12px;
-    line-height: 1.4;
+/* Classic Professional */
+.rt--classic {
+  --rt-head-font: 'Source Serif 4', Georgia, 'Times New Roman', serif;
 }
 
-.pro-header {
-    margin-bottom: 18px;
-    padding-bottom: 12px;
-    border-bottom: 1px solid #111;
-    text-align: center;
+.classic-header {
+  text-align: center;
+  padding-bottom: 12px;
+  margin-bottom: var(--rt-gap);
+  border-bottom: 2px solid var(--rt-accent);
+}
+.rt--classic h1 { font-size: 2.4em; font-weight: 600; letter-spacing: 0.01em; color: var(--rt-accent); }
+.rt--classic .rt-headline { font-family: var(--rt-head-font); font-style: italic; }
+.rt--classic .rt-contacts { justify-content: center; margin-top: 8px; }
+
+.rt--classic .rt-heading {
+  font-size: 1.05em;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  padding-bottom: 3px;
+  border-bottom: 1px solid var(--rt-accent-line);
 }
 
-.pro-header h1 {
-    margin: 0 0 7px;
-    font-size: 25px;
-    font-weight: 700;
-    letter-spacing: 0.02em;
-}
-
-.classic-contact {
-    font-size: 10px;
-    line-height: 1.5;
-    overflow-wrap: anywhere;
-}
-
-.classic-contact a,
-.classic-project a {
-    color: #111;
-    text-decoration: underline;
-}
-
-.classic-section {
-    margin: 0 0 14px;
-    break-inside: avoid;
-}
-
-.classic-section h2 {
-    margin: 0;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-}
-
-.classic-rule {
-    height: 1px;
-    margin: 3px 0 7px;
-    background: #111;
-}
-
-.classic-copy,
-.classic-line {
-    margin: 0 0 4px;
-    font-size: 11px;
-    line-height: 1.4;
-    overflow-wrap: anywhere;
-    white-space: pre-wrap;
-}
-
-.classic-line--entry {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-}
-
-.classic-line--entry > :last-child {
-    flex-shrink: 0;
-    text-align: right;
-}
-
-.classic-line--bullet {
-    display: grid;
-    grid-template-columns: 12px minmax(0, 1fr);
-}
-
-.classic-project {
-    margin-bottom: 8px;
-    break-inside: avoid;
-}
-
-.classic-project-tech {
-    margin: 2px 0 4px;
-    font-size: 10px;
-    font-style: italic;
-}
-
-@media print {
-    .pro-resume {
-        min-height: 0;
-        padding: 0;
-    }
-}
-
-@media (max-width: 600px) {
-    .pro-resume {
-        min-height: 0;
-        padding: 24px;
-    }
-
-    .classic-line--entry {
-        flex-direction: column;
-        gap: 1px;
-    }
-
-    .classic-line--entry > :last-child {
-        text-align: left;
-    }
-}
+.rt--classic .rt-entry-title { font-family: var(--rt-head-font); font-size: 1.1em; font-weight: 600; }
+.rt--classic .rt-entry-sub { font-style: italic; }
+.rt--classic .rt-project-tech { font-style: normal; font-size: 0.9em; }

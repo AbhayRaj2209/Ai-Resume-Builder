@@ -6,10 +6,11 @@ import jsPDF from 'jspdf';
 import ResumeForm from './components/ResumeForm';
 import ResumePreview from './components/ResumePreview';
 import EditorControls from './components/EditorControls';
+import DesignPanel from './components/DesignPanel';
 import ScaledPaper from './components/ScaledPaper';
 import { ToastRegion } from './components/Toast';
 import { useToast } from './components/useToast';
-import { getTemplate } from './data/templates';
+import { getTemplate, resolveTheme } from './data/templates';
 import { generateLatexSource } from './utils/latex';
 import { API_BASE_URL, authHeaders } from './utils/auth';
 import './ResumeBuilder.css';
@@ -24,6 +25,7 @@ const ResumeBuilderPage = () => {
 
     const [resumeData, setResumeData] = useState({
         name: '',
+        headline: '',
         email: '',
         phone: '',
         location: '',
@@ -38,6 +40,8 @@ const ResumeBuilderPage = () => {
         certifications: '',
         languages: '',
         latexSource: '',
+        accentColor: searchParams.get('accent') || '',
+        density: 'normal',
         template: templateId
     });
 
@@ -47,6 +51,9 @@ const ResumeBuilderPage = () => {
     const [dirty, setDirty] = useState(false);
     const [view, setView] = useState('edit');
     const [editorMode, setEditorMode] = useState('form');
+    const [designOpen, setDesignOpen] = useState(false);
+    const closeDesign = useCallback(() => setDesignOpen(false), []);
+    const theme = resolveTheme(templateId, resumeData);
     const previewRef = useRef(null);
     const { toasts, showToast } = useToast();
 
@@ -174,8 +181,14 @@ const ResumeBuilderPage = () => {
             const imgData = canvas.toDataURL('image/png');
             const pdf = new jsPDF('p', 'mm', 'a4');
             const pdfWidth = pdf.internal.pageSize.getWidth();
+            const pageHeight = pdf.internal.pageSize.getHeight();
             const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
-            pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+            // Long resumes continue onto extra pages instead of being cut off;
+            // the 1mm tolerance avoids a blank trailing page from rounding.
+            for (let offset = 0; offset < pdfHeight - 1; offset += pageHeight) {
+                if (offset > 0) pdf.addPage();
+                pdf.addImage(imgData, 'PNG', 0, -offset, pdfWidth, pdfHeight);
+            }
             pdf.save(`${resumeData.name || 'resume'}.pdf`);
         } catch (error) {
             console.error('PDF error:', error);
@@ -204,7 +217,8 @@ const ResumeBuilderPage = () => {
                 editorModeDisabled={loading}
                 onEditorModeChange={handleEditorModeChange}
                 templateId={templateId}
-                onTemplateChange={handleTemplateChange}
+                accent={theme.accent}
+                onOpenDesign={() => setDesignOpen(true)}
                 onSave={handleSave}
                 onDownload={handleDownloadPdf}
                 onPrint={() => window.print()}
@@ -245,7 +259,7 @@ const ResumeBuilderPage = () => {
                         <div className="ed-preview-pane" aria-label="Resume preview">
                             <div className="ed-preview-meta">
                                 <span>
-                                    <span className="ed-preview-dot" style={{ background: getTemplate(templateId).color }} />
+                                    <span className="ed-preview-dot" style={{ background: theme.accent }} />
                                     {getTemplate(templateId).name}
                                 </span>
                                 <span>Live preview</span>
@@ -260,6 +274,18 @@ const ResumeBuilderPage = () => {
                     </>
                 )}
             </div>
+
+            <DesignPanel
+                open={designOpen && editorMode === 'form'}
+                onClose={closeDesign}
+                resumeData={resumeData}
+                templateId={templateId}
+                onTemplateChange={handleTemplateChange}
+                accent={resumeData.accentColor || ''}
+                onAccentChange={(accentColor) => updateResumeData((prev) => ({ ...prev, accentColor }))}
+                density={theme.density}
+                onDensityChange={(density) => updateResumeData((prev) => ({ ...prev, density }))}
+            />
 
             <ToastRegion toasts={toasts} />
         </div>

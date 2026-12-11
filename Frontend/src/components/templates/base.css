@@ -1,0 +1,144 @@
+/* src/components/templates/base.css — shared resume page styles.
+   Every template root is `.rt.rt--<id>.rt--<density>`; templates override these defaults.
+   Avoid color-mix()/oklch here: html2canvas (PDF export) cannot parse them. */
+
+.rt {
+  --rt-accent: #111827;
+  --rt-ink: #1b2130;
+  --rt-muted: #5a6273;
+  --rt-rule: #d8dce4;
+  --rt-paper: #ffffff;
+  --rt-fs: 12.5px;
+  --rt-lh: 1.45;
+  --rt-gap: 16px;
+  --rt-pad: 52px;
+  --rt-font: 'Inter', 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --rt-head-font: var(--rt-font);
+
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 1056px;
+  padding: var(--rt-pad);
+  background: var(--rt-paper);
+  color: var(--rt-ink);
+  font-family: var(--rt-font);
+  font-size: var(--rt-fs);
+  line-height: var(--rt-lh);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.rt--compact { --rt-fs: 11.5px; --rt-lh: 1.36; --rt-gap: 11px; --rt-pad: 40px; }
+.rt--relaxed { --rt-fs: 13.4px; --rt-lh: 1.55; --rt-gap: 21px; --rt-pad: 60px; }
+
+.rt *, .rt *::before, .rt *::after { box-sizing: border-box; }
+
+.rt h1, .rt h2, .rt h3, .rt p, .rt ul { margin: 0; padding: 0; }
+.rt ul { list-style: none; }
+.rt a { color: inherit; text-decoration: none; }
+
+.rt h1 {
+  font-family: var(--rt-head-font);
+  font-size: 2.3em;
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.rt-headline {
+  margin-top: 4px;
+  font-size: 1.12em;
+  color: var(--rt-muted);
+  font-weight: 500;
+}
+
+/* contacts */
+.rt-contacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  font-size: 0.9em;
+  color: var(--rt-muted);
+}
+.rt-contact { display: inline-flex; align-items: center; gap: 5px; min-width: 0; }
+.rt-icon { flex-shrink: 0; display: inline-block; }
+.rt-sep { margin-right: 8px; opacity: 0.6; }
+
+/* sections */
+.rt-section { margin-top: var(--rt-gap); }
+.rt-section:first-child { margin-top: 0; }
+
+.rt-heading {
+  margin-bottom: 7px;
+  font-family: var(--rt-head-font);
+  font-size: 0.95em;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--rt-accent);
+}
+
+.rt-text { white-space: pre-wrap; }
+
+/* entries */
+.rt-entry { break-inside: avoid; }
+.rt-entry + .rt-entry { margin-top: calc(var(--rt-gap) * 0.6); }
+
+.rt-entry-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.rt-entry-heading { min-width: 0; }
+.rt-entry-title { font-size: 1.05em; font-weight: 700; line-height: 1.3; }
+.rt-entry-sub { color: var(--rt-muted); font-size: 0.97em; }
+.rt-entry-date {
+  flex-shrink: 0;
+  font-size: 0.9em;
+  color: var(--rt-muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.rt-project-link { text-decoration: underline; text-underline-offset: 2px; }
+
+.rt-bullets { margin-top: 3px; }
+.rt-bullets li {
+  position: relative;
+  padding-left: 14px;
+  white-space: pre-wrap;
+}
+.rt-bullets li + li { margin-top: 2px; }
+.rt-bullets li::before {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: calc(var(--rt-lh) * 0.5em - 2px);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--rt-accent);
+}
+
+/* skills */
+.rt-skill-line + .rt-skill-line { margin-top: 2px; }
+.rt-skill-line strong { font-weight: 700; }
+.rt-skill-group + .rt-skill-group { margin-top: 8px; }
+.rt-skill-label { font-size: 0.86em; font-weight: 700; margin-bottom: 4px; }
+
+.rt-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.rt-tag {
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--rt-accent-soft);
+  color: var(--rt-accent-dark);
+  font-size: 0.86em;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.rt-plain-list li + li { margin-top: 2px; }
+
+@media print {
+  .rt, .rt * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

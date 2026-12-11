@@ -2,7 +2,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import Icon from './Icon';
-import { templates } from '../data/templates';
+import { getTemplate } from '../data/templates';
 import './EditorControls.css';
 
 const EditorControls = ({
@@ -12,7 +12,8 @@ const EditorControls = ({
     editorModeDisabled = false,
     onEditorModeChange,
     templateId,
-    onTemplateChange,
+    accent,
+    onOpenDesign,
     onSave,
     onDownload,
     onPrint,
@@ -83,20 +84,20 @@ const EditorControls = ({
             <div className="ed-toolbar-right">
                 {editorMode === 'form' && (
                     <>
-                        <label className="ed-template-select">
-                            <span className="sr-only">Template</span>
-                            <Icon name="grid" size={15} />
-                            <select
-                                className="ui-select"
-                                value={templateId}
-                                onChange={(e) => onTemplateChange(e.target.value)}
-                                aria-label="Template"
-                            >
-                                {templates.map((t) => (
-                                    <option key={t.id} value={t.id}>{t.name}</option>
-                                ))}
-                            </select>
-                        </label>
+                        <button
+                            type="button"
+                            className="ui-btn ui-btn--ghost ui-btn--sm ed-design-btn"
+                            onClick={onOpenDesign}
+                            aria-haspopup="dialog"
+                            title="Change template, colour and spacing"
+                        >
+                            <span className="ed-design-dot" style={{ background: accent }} />
+                            <span className="ed-design-label">
+                                <small>Design</small>
+                                <span>{getTemplate(templateId).name}</span>
+                            </span>
+                            <Icon name="chevronDown" size={14} />
+                        </button>
 
                         <button
                             type="button"

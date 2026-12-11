@@ -1,4 +1,4 @@
-// src/components/ResumePreview.jsx
+// src/components/ResumePreview.jsx — renders the chosen template with the resume's accent colour and spacing
 import React from 'react';
 import ClassicTemplate from './templates/ClassicTemplate';
 import ModernTemplate from './templates/ModernTemplate';
@@ -9,39 +9,35 @@ import TechTemplate from './templates/TechTemplate';
 import DesignerTemplate from './templates/DesignerTemplate';
 import SimpleTemplate from './templates/SimpleTemplate';
 import OverleafTemplate from './templates/OverleafTemplate';
-import './ResumeMonochrome.css';
+import ElegantTemplate from './templates/ElegantTemplate';
+import BoldTemplate from './templates/BoldTemplate';
+import TimelineTemplate from './templates/TimelineTemplate';
+import { getTemplate, resolveTheme } from '../data/templates';
 
-const ResumePreview = ({ resumeData, templateId }) => {
+const TEMPLATE_COMPONENTS = {
+    classic: ClassicTemplate,
+    modern: ModernTemplate,
+    creative: CreativeTemplate,
+    jakes: JakesTemplate,
+    executive: ExecutiveTemplate,
+    tech: TechTemplate,
+    designer: DesignerTemplate,
+    simple: SimpleTemplate,
+    overleaf: OverleafTemplate,
+    elegant: ElegantTemplate,
+    bold: BoldTemplate,
+    timeline: TimelineTemplate,
+};
 
-    const renderTemplate = () => {
-        switch (templateId) {
-            case 'classic':
-                return <ClassicTemplate resumeData={resumeData} />;
-            case 'modern':
-                return <ModernTemplate resumeData={resumeData} />;
-            case 'creative':
-                return <CreativeTemplate resumeData={resumeData} />;
-            case 'jakes':
-                return <JakesTemplate resumeData={resumeData} />;
-            case 'executive':
-                return <ExecutiveTemplate resumeData={resumeData} />;
-            case 'tech':
-                return <TechTemplate resumeData={resumeData} />;
-            case 'designer':
-                return <DesignerTemplate resumeData={resumeData} />;
-            case 'simple':
-                return <SimpleTemplate resumeData={resumeData} />;
-            case 'overleaf':
-                return <OverleafTemplate resumeData={resumeData} />;
-            default:
-                // If no template is specified, default to the classic one
-                return <ClassicTemplate resumeData={resumeData} />;
-        }
-    };
+/** `theme` overrides what's stored on the resume (used by the gallery to preview colours). */
+const ResumePreview = ({ resumeData = {}, templateId, theme }) => {
+    const id = getTemplate(templateId).id;
+    const Template = TEMPLATE_COMPONENTS[id];
+    const resolved = { ...resolveTheme(id, resumeData), ...theme };
 
     return (
-        <div className="resume-preview-container resume-preview-monochrome">
-            {renderTemplate()}
+        <div className="resume-preview-container">
+            <Template resumeData={resumeData} theme={resolved} />
         </div>
     );
 };

@@ -1,87 +1,55 @@
-/* Single-column academic layout with print-friendly spacing. */
-.overleaf-root {
-    box-sizing: border-box;
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    max-width: 8.5in;
-    min-height: 11in;
-    margin: 0 auto;
-    padding: 0.58in;
-    background: #fff;
-    color: #111;
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 12px;
-    line-height: 1.4;
+/* Academic LaTeX — moderncv-like: name left, contacts right, hanging date column */
+.rt--overleaf {
+  --rt-font: 'Source Serif 4', 'Latin Modern Roman', 'CMU Serif', Georgia, serif;
+  --rt-ink: #141414;
+  --rt-muted: #444;
 }
 
-.ov-header {
-    margin-bottom: 18px;
-    padding-bottom: 12px;
-    border-bottom: 1px solid #111;
-    text-align: center;
+.overleaf-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+  padding-bottom: 10px;
+  margin-bottom: var(--rt-gap);
+  border-bottom: 0.5px solid var(--rt-ink);
+}
+.rt--overleaf h1 { font-size: 2.3em; font-weight: 400; letter-spacing: 0; }
+.rt--overleaf .rt-headline { font-style: italic; color: var(--rt-accent); font-weight: 400; }
+.rt--overleaf .rt-contacts {
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+  text-align: right;
+  font-size: 0.88em;
 }
 
-.ov-header h1 {
-    margin: 0 0 7px;
-    font-size: 25px;
+.rt--overleaf .rt-section {
+  display: grid;
+  grid-template-columns: 118px minmax(0, 1fr);
+  column-gap: 16px;
+}
+.rt--overleaf .rt-heading {
+  margin: 0;
+  padding-top: 1px;
+  font-size: 1.02em;
+  font-weight: 400;
+  font-variant: small-caps;
+  text-transform: none;
+  letter-spacing: 0.04em;
+  text-align: right;
+  color: var(--rt-accent);
 }
 
-.ov-header p {
-    margin: 0;
-    font-size: 10px;
-    overflow-wrap: anywhere;
-}
-
-.ov-block {
-    margin-bottom: 14px;
-    break-inside: avoid;
-}
-
-.ov-block h2 {
-    margin: 0 0 4px;
-    padding-bottom: 3px;
-    border-bottom: 1px solid #111;
-    font-size: 12px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-}
-
-.ov-block p,
-.section-text p,
-.ov-block li {
-    margin: 0 0 4px;
-    font-size: 11px;
-    line-height: 1.4;
-    overflow-wrap: anywhere;
-    white-space: pre-wrap;
-}
-
-.proj-item {
-    margin-bottom: 8px;
-    break-inside: avoid;
-}
-
-.proj-head {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-}
-
-.proj-tech {
-    font-style: italic;
-}
-
-@media print {
-    .overleaf-root {
-        min-height: 0;
-        padding: 0;
-    }
-}
-
-@media (max-width: 600px) {
-    .overleaf-root {
-        min-height: 0;
-        padding: 24px;
-    }
+.rt--overleaf .rt-entry-title { font-weight: 600; }
+.rt--overleaf .rt-entry-sub { font-style: italic; }
+.rt--overleaf .rt-entry-date { font-style: italic; }
+.rt--overleaf .rt-bullets li::before {
+  content: '–';
+  width: auto;
+  height: auto;
+  top: 0;
+  left: 1px;
+  background: none;
+  color: var(--rt-muted);
 }

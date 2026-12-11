@@ -1,0 +1,95 @@
+/* Career Timeline — date gutter + vertical line with nodes for experience and education */
+.rt--timeline { --rt-date-w: 122px; }
+
+.timeline-header {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding-bottom: var(--rt-gap);
+  margin-bottom: var(--rt-gap);
+  border-bottom: 1px solid var(--rt-rule);
+}
+.timeline-monogram {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 70px;
+  height: 70px;
+  border-radius: 14px;
+  background: var(--rt-accent);
+  color: #fff;
+  font-size: 1.8em;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.timeline-identity { min-width: 0; }
+.rt--timeline h1 { font-size: 2.3em; font-weight: 800; letter-spacing: -0.025em; }
+.rt--timeline .rt-headline { margin-top: 2px; color: var(--rt-accent); font-weight: 600; }
+.rt--timeline .rt-contacts { margin-top: 8px; color: var(--rt-ink); gap: 3px 16px; }
+
+.rt--timeline .rt-heading {
+  padding-left: calc(var(--rt-date-w) + 22px);
+  letter-spacing: 0.12em;
+}
+
+.rt--timeline .rt-section-body { padding-left: calc(var(--rt-date-w) + 22px); }
+
+/* timeline sections: entries become a grid with the date in the gutter */
+.rt--timeline .rt-section--experience .rt-section-body,
+.rt--timeline .rt-section--education .rt-section-body { padding-left: 0; }
+
+.rt--timeline .rt-section--experience .rt-entry,
+.rt--timeline .rt-section--education .rt-entry {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--rt-date-w) minmax(0, 1fr);
+  column-gap: 22px;
+  margin-top: 0;
+  padding-bottom: calc(var(--rt-gap) * 0.7);
+}
+.rt--timeline .rt-section--experience .rt-entry::before,
+.rt--timeline .rt-section--education .rt-entry::before {
+  content: '';
+  position: absolute;
+  top: 6px;
+  bottom: -6px;
+  left: calc(var(--rt-date-w) + 10px);
+  width: 2px;
+  background: var(--rt-accent-tint);
+}
+.rt--timeline .rt-section--experience .rt-entry:last-child::before,
+.rt--timeline .rt-section--education .rt-entry:last-child::before { bottom: 0; }
+.rt--timeline .rt-section--experience .rt-entry::after,
+.rt--timeline .rt-section--education .rt-entry::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: calc(var(--rt-date-w) + 6px);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--rt-accent);
+  border: 2px solid #fff;
+}
+.rt--timeline .rt-section--experience .rt-entry-head,
+.rt--timeline .rt-section--education .rt-entry-head,
+.rt--timeline .rt-section--experience .rt-entry-heading,
+.rt--timeline .rt-section--education .rt-entry-heading { display: contents; }
+.rt--timeline .rt-section--experience .rt-entry > *,
+.rt--timeline .rt-section--experience .rt-entry-title,
+.rt--timeline .rt-section--experience .rt-entry-sub,
+.rt--timeline .rt-section--education .rt-entry > *,
+.rt--timeline .rt-section--education .rt-entry-title,
+.rt--timeline .rt-section--education .rt-entry-sub { grid-column: 2; }
+.rt--timeline .rt-section--experience .rt-entry-date,
+.rt--timeline .rt-section--education .rt-entry-date {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  text-align: right;
+  white-space: normal;
+  font-weight: 600;
+  color: var(--rt-accent-dark);
+  font-size: 0.86em;
+}
+
+.rt--timeline .rt-entry-sub { font-weight: 500; }

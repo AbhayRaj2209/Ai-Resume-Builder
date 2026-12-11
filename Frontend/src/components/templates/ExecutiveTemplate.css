@@ -1,212 +1,60 @@
-/* Executive Premium Resume Template */
-
-.executive-resume {
-    width: 100%;
-    max-width: 8.5in;
-    height: 11in;
-    margin: 0 auto;
-    background: #f5f5f5;
-    color: #2c3e50;
-    font-family: 'Georgia', 'Times New Roman', serif;
-    font-size: 11px;
-    line-height: 1.6;
-    display: flex;
-    flex-direction: column;
+/* Executive Elite — accent banner, serif name, competencies grid */
+.rt--executive {
+  --rt-head-font: 'Source Serif 4', Georgia, serif;
+  padding: 0;
 }
 
-.exec-prestige-bar {
-    height: 8px;
-    background: linear-gradient(90deg, #1e3a8a 0%, #3b82f6 50%, #1e3a8a 100%);
-    width: 100%;
+.exec-banner {
+  padding: calc(var(--rt-pad) * 0.85) var(--rt-pad) calc(var(--rt-pad) * 0.7);
+  background: var(--rt-accent);
+  color: #fff;
+  border-bottom: 5px solid var(--rt-accent-line);
+}
+.rt--executive h1 { font-size: 2.6em; font-weight: 600; letter-spacing: 0.01em; color: #fff; }
+.rt--executive .rt-headline {
+  margin-top: 6px;
+  color: #fff;
+  opacity: 0.88;
+  font-size: 1em;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.rt--executive .rt-contacts { margin-top: 14px; color: #fff; gap: 4px 20px; font-size: 0.86em; }
+
+.exec-body { padding: calc(var(--rt-pad) * 0.75) var(--rt-pad) var(--rt-pad); }
+
+.rt--executive .rt-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--rt-accent);
+  font-size: 1.08em;
+  letter-spacing: 0.1em;
+}
+.rt--executive .rt-heading::after { content: ''; flex: 1; height: 1px; background: var(--rt-accent-line); }
+
+.rt--executive .rt-summary { font-size: 1.04em; }
+
+/* competencies as a 3-column checklist */
+.rt--executive .rt-section--skills .rt-plain-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px 18px;
+}
+.rt--executive .rt-section--skills .rt-plain-list li { position: relative; padding-left: 16px; margin: 0; }
+.rt--executive .rt-section--skills .rt-plain-list li::before {
+  content: '';
+  position: absolute;
+  left: 1px;
+  top: calc(var(--rt-lh) * 0.5em - 5px);
+  width: 4px;
+  height: 8px;
+  border: solid var(--rt-accent);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
 }
 
-.exec-wrapper {
-    display: flex;
-    flex: 1;
-}
-
-/* Sidebar Styling */
-.exec-sidebar {
-    width: 35%;
-    background: linear-gradient(135deg, #1e3a8a 0%, #2c5aa0 100%);
-    color: white;
-    padding: 40px 25px;
-    display: flex;
-    flex-direction: column;
-    gap: 25px;
-}
-
-.exec-profile {
-    text-align: center;
-}
-
-.exec-avatar {
-    width: 80px;
-    height: 80px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.2);
-    border: 3px solid white;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 32px;
-    font-weight: bold;
-    margin: 0 auto 15px;
-}
-
-.exec-profile h1 {
-    font-size: 20px;
-    margin: 0 0 8px 0;
-    font-weight: bold;
-    letter-spacing: 1px;
-}
-
-.exec-title {
-    font-size: 12px;
-    opacity: 0.9;
-    font-style: italic;
-    margin: 0;
-}
-
-.exec-section {
-    border-top: 1px solid rgba(255, 255, 255, 0.3);
-    padding-top: 15px;
-}
-
-.exec-section h3 {
-    font-size: 11px;
-    font-weight: bold;
-    text-transform: uppercase;
-    letter-spacing: 1.5px;
-    margin: 0 0 10px 0;
-    border-bottom: 2px solid rgba(255, 255, 255, 0.5);
-    padding-bottom: 5px;
-}
-
-.exec-section p {
-    font-size: 10px;
-    margin: 6px 0;
-}
-
-.exec-section a {
-    color: #e0e7ff;
-    text-decoration: none;
-    border-bottom: 1px dashed rgba(255, 255, 255, 0.5);
-}
-
-.exec-section a:hover {
-    color: white;
-}
-
-.exec-skills {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-}
-
-.exec-skill-badge {
-    display: inline-block;
-    background: rgba(255, 255, 255, 0.2);
-    border: 1px solid rgba(255, 255, 255, 0.4);
-    padding: 4px 8px;
-    border-radius: 3px;
-    font-size: 9px;
-    white-space: nowrap;
-}
-
-/* Main Content Area */
-.exec-content {
-    flex: 1;
-    padding: 40px 30px;
-    background: white;
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-    overflow: hidden;
-}
-
-.exec-main-section {
-    margin-bottom: 15px;
-}
-
-.exec-main-section h2 {
-    font-size: 13px;
-    font-weight: bold;
-    color: #1e3a8a;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    margin: 0 0 8px 0;
-}
-
-.exec-divider {
-    height: 2px;
-    background: linear-gradient(90deg, #1e3a8a 0%, #3b82f6 100%);
-    margin-bottom: 12px;
-}
-
-.exec-summary-text {
-    font-size: 10.5px;
-    line-height: 1.7;
-    color: #475569;
-}
-
-.exec-exp-item,
-.exec-edu-item {
-    font-size: 10px;
-    margin-bottom: 6px;
-    padding-left: 12px;
-    position: relative;
-}
-
-.exec-exp-item:before,
-.exec-edu-item:before {
-    content: "▪";
-    position: absolute;
-    left: 0;
-    color: #3b82f6;
-    font-weight: bold;
-}
-
-.exec-achievements {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-}
-
-.exec-achievements li {
-    font-size: 10px;
-    margin-bottom: 5px;
-    padding-left: 12px;
-    position: relative;
-}
-
-.exec-achievements li:before {
-    content: "→";
-    position: absolute;
-    left: 0;
-    color: #3b82f6;
-    font-weight: bold;
-}
-
-@media print {
-    .executive-resume {
-        box-shadow: none;
-        max-width: 100%;
-        height: auto;
-        margin: 0;
-    }
-}
-
-@media (max-width: 900px) {
-    .executive-resume {
-        max-width: 100%;
-    }
-
-    .exec-wrapper {
-        flex-direction: column;
-    }
-
-    .exec-sidebar {
-        width: 100%;
-    }
-}
+.rt--executive .rt-entry-title { font-family: var(--rt-head-font); font-size: 1.15em; font-weight: 600; }
+.rt--executive .rt-entry-sub { color: var(--rt-accent); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.82em; }
+.rt--executive .rt-entry-date { font-weight: 600; }
