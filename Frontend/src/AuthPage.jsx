@@ -4,7 +4,7 @@ import axios from 'axios';
 import Icon from './components/Icon';
 import ThemeToggle from './components/ThemeToggle';
 import { templates } from './data/templates';
-import { API_BASE_URL } from './utils/auth';
+import { API_BASE_URL, takeReturnPath } from './utils/auth';
 import './loginpage.css';
 
 axios.defaults.baseURL = API_BASE_URL;
@@ -66,6 +66,9 @@ function AuthPage() {
     const [submitting, setSubmitting] = useState(false);
     const [providers, setProviders] = useState({ google: true, github: true });
     const [socialLoading, setSocialLoading] = useState('');
+    // Address waiting for email verification; shows the "send a new link" action.
+    const [unverifiedEmail, setUnverifiedEmail] = useState('');
+    const [verifyState, setVerifyState] = useState(location.pathname === '/verify-email' ? 'checking' : '');
 
     // Ask the API which social logins are configured so unavailable ones are disabled
     useEffect(() => {
@@ -97,14 +100,35 @@ function AuthPage() {
             return;
         }
 
-        if (token) {
-            localStorage.setItem('token', token);
-            window.history.replaceState({}, '', '/getting-started');
-            window.location.href = '/getting-started';
-            return;
+        // Links in verification emails: /verify-email?token=...
+        if (location.pathname === '/verify-email') {
+            if (!token) {
+                setVerifyState('failed');
+                return undefined;
+            }
+            let cancelled = false;
+            axios.post('/api/auth/verify-email', { token })
+                .then((response) => {
+                    if (cancelled) return;
+                    localStorage.setItem('token', response.data.token);
+                    window.location.replace(takeReturnPath('/getting-started'));
+                })
+                .catch((error) => {
+                    if (cancelled) return;
+                    setVerifyState('failed');
+                    setIsError(true);
+                    setMessage(error.response?.data?.message || 'This verification link is invalid or has expired.');
+                });
+            return () => { cancelled = true; };
         }
 
         // The API redirects back here with ?oauth_error=... when social sign-in fails
+        if (params.get('expired')) {
+            setIsError(false);
+            setMessage('Your session expired. Log in again to pick up where you left off.');
+            window.history.replaceState({}, '', '/login');
+        }
+
         const oauthError = params.get('oauth_error');
         if (oauthError) {
             setIsError(true);
@@ -131,6 +155,7 @@ function AuthPage() {
         setResetEmail('');
         setNewPassword('');
         setResetToken('');
+        setUnverifiedEmail('');
     };
 
     // Full-page redirect: the API sends the browser to the provider, then back to
@@ -153,6 +178,7 @@ function AuthPage() {
             const response = await axios.post('/api/signup', { email, password });
             setMessage(response.data.message);
             setIsError(false);
+            setUnverifiedEmail(email);
             setIsLoginView(true);
             setPassword('');
             setConfirmPassword('');
@@ -170,10 +196,28 @@ function AuthPage() {
         try {
             const response = await axios.post('/api/login', { email, password });
             localStorage.setItem('token', response.data.token);
-            window.location.href = '/getting-started';
+            window.location.href = takeReturnPath('/getting-started');
         } catch (error) {
             setIsError(true);
             setMessage(error.response?.data?.message || 'Login failed.');
+            setUnverifiedEmail(error.response?.data?.code === 'email_unverified' ? email : '');
+            setSubmitting(false);
+        }
+    };
+
+    const handleResendVerification = async (e) => {
+        e?.preventDefault();
+        const address = unverifiedEmail || resetEmail;
+        if (!address) return;
+        setSubmitting(true);
+        try {
+            const response = await axios.post('/api/auth/resend-verification', { email: address });
+            setIsError(false);
+            setMessage(response.data.message);
+        } catch (error) {
+            setIsError(true);
+            setMessage(error.response?.data?.message || 'Could not send a new link. Try again later.');
+        } finally {
             setSubmitting(false);
         }
     };
@@ -218,13 +262,16 @@ function AuthPage() {
         clearState();
     };
 
-    const mode = showForgotForm ? 'forgot' : resetToken ? 'reset' : isLoginView ? 'login' : 'signup';
+    const mode = verifyState ? 'verify' : showForgotForm ? 'forgot' : resetToken ? 'reset' : isLoginView ? 'login' : 'signup';
 
     const copy = {
         login: { title: 'Welcome back', subtitle: 'Sign in to continue building your resume.' },
         signup: { title: 'Create your account', subtitle: 'Start building ATS-ready resumes in minutes.' },
         forgot: { title: 'Reset your password', subtitle: "Enter your email and we'll send you a reset link." },
         reset: { title: 'Set a new password', subtitle: 'Choose a strong password you haven’t used before.' },
+        verify: verifyState === 'checking'
+            ? { title: 'Verifying your email', subtitle: 'One moment while we confirm your address.' }
+            : { title: 'Verification link expired', subtitle: 'Enter your email and we’ll send you a fresh link.' },
     }[mode];
 
     const submitLabel = {
@@ -232,6 +279,7 @@ function AuthPage() {
         signup: 'Create account',
         forgot: 'Send reset link',
         reset: 'Update password',
+        verify: 'Send new link',
     }[mode];
 
     return (
@@ -333,6 +381,43 @@ function AuthPage() {
                             <Icon name={isError ? 'alert' : 'checkCircle'} size={18} />
                             <span>{message}</span>
                         </div>
+                    )}
+
+                    {unverifiedEmail && (mode === 'login' || mode === 'signup') && (
+                        <button type="button" className="auth-link auth-resend" onClick={handleResendVerification} disabled={submitting}>
+                            Didn’t get the email? Send a new verification link
+                        </button>
+                    )}
+
+                    {mode === 'verify' && verifyState === 'checking' && (
+                        <div className="auth-verifying" role="status" aria-label="Verifying">
+                            <span className="ui-spinner ui-spinner--lg" />
+                        </div>
+                    )}
+
+                    {mode === 'verify' && verifyState === 'failed' && (
+                        <form className="auth-form" onSubmit={handleResendVerification}>
+                            <div className="ui-field">
+                                <label className="ui-label" htmlFor={resetEmailId}>Email address</label>
+                                <input
+                                    id={resetEmailId}
+                                    className="ui-input"
+                                    type="email"
+                                    required
+                                    autoComplete="email"
+                                    value={resetEmail}
+                                    onChange={(e) => setResetEmail(e.target.value)}
+                                    placeholder="you@example.com"
+                                />
+                            </div>
+                            <button type="submit" className="ui-btn ui-btn--primary ui-btn--lg ui-btn--block" disabled={submitting}>
+                                {submitting && <span className="ui-spinner" />}
+                                {submitLabel}
+                            </button>
+                            <button type="button" className="auth-link auth-back" onClick={() => navigate('/login', { replace: true })}>
+                                <Icon name="arrowLeft" size={16} /> Back to sign in
+                            </button>
+                        </form>
                     )}
 
                     {mode === 'forgot' && (

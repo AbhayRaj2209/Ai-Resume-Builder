@@ -1,91 +1,37 @@
-// src/components/TemplateThumb.jsx — CSS-drawn miniature of a template's layout
-import React from 'react';
+// src/components/TemplateThumb.jsx — a live, scaled-down render of a template on a paper card.
+import React, { memo, useLayoutEffect, useRef, useState } from 'react';
+import ResumePreview from './ResumePreview';
+import { PAPER_WIDTH } from './ScaledPaper';
+import { sampleResume } from '../resume/sampleResume';
 import './TemplateThumb.css';
 
-const Lines = ({ widths }) => (
-    <>
-        {widths.map((w, i) => (
-            <i key={i} className="tt-line" style={{ width: `${w}%` }} />
-        ))}
-    </>
-);
+const TemplateThumb = ({ templateId, resumeData = sampleResume, accentColor, className = '' }) => {
+    const paperRef = useRef(null);
+    const [scale, setScale] = useState(0);
 
-const Body = () => (
-    <>
-        <span className="tt-heading" />
-        <Lines widths={[92, 84, 88, 60]} />
-        <span className="tt-heading" />
-        <Lines widths={[90, 76, 82]} />
-        <span className="tt-heading" />
-        <Lines widths={[86, 70]} />
-    </>
-);
+    useLayoutEffect(() => {
+        const paper = paperRef.current;
+        if (!paper) return undefined;
+        const measure = () => {
+            if (paper.clientWidth > 0) setScale(paper.clientWidth / PAPER_WIDTH);
+        };
+        measure();
+        const observer = new ResizeObserver(measure);
+        observer.observe(paper);
+        return () => observer.disconnect();
+    }, []);
 
-const TemplateThumb = ({ layout = 'single', color = '#4f46e5', className = '' }) => (
-    <div className={`tt tt--${layout} ${className}`} style={{ '--tt-color': color }} aria-hidden="true">
-        <div className="tt-paper">
-            {layout === 'sidebar' && (
-                <div className="tt-cols">
-                    <div className="tt-side">
-                        <span className="tt-avatar" />
-                        <Lines widths={[80, 60, 70, 50, 74, 56]} />
+    return (
+        <div className={`tt ${className}`} aria-hidden="true" inert>
+            <div ref={paperRef} className="tt-paper">
+                {scale > 0 && (
+                    <div className="tt-page" style={{ transform: `scale(${scale})` }}>
+                        <ResumePreview resumeData={resumeData} templateId={templateId} accentColor={accentColor} />
                     </div>
-                    <div className="tt-main">
-                        <span className="tt-name" />
-                        <Body />
-                    </div>
-                </div>
-            )}
-
-            {layout === 'accent' && (
-                <div className="tt-cols">
-                    <div className="tt-stripe" />
-                    <div className="tt-main">
-                        <span className="tt-name" />
-                        <Lines widths={[50]} />
-                        <Body />
-                    </div>
-                </div>
-            )}
-
-            {layout === 'split' && (
-                <>
-                    <div className="tt-band" />
-                    <div className="tt-cols tt-cols--pad">
-                        <div className="tt-main"><Body /></div>
-                        <div className="tt-side tt-side--light"><Lines widths={[80, 66, 74, 58, 70]} /></div>
-                    </div>
-                </>
-            )}
-
-            {layout === 'banner' && (
-                <>
-                    <div className="tt-banner">
-                        <span className="tt-avatar tt-avatar--light" />
-                        <span className="tt-name tt-name--light" />
-                    </div>
-                    <div className="tt-main tt-main--pad"><Body /></div>
-                </>
-            )}
-
-            {layout === 'dark' && (
-                <div className="tt-main tt-main--pad">
-                    <span className="tt-name" />
-                    <Lines widths={[44]} />
-                    <Body />
-                </div>
-            )}
-
-            {(layout === 'single' || layout === 'centered') && (
-                <div className="tt-main tt-main--pad">
-                    <span className="tt-name" />
-                    <Lines widths={layout === 'centered' ? [58] : [46]} />
-                    <span className="tt-rule" />
-                    <Body />
-                </div>
-            )}
+                )}
+            </div>
         </div>
-    </div>
-);
+    );
+};
 
-export default TemplateThumb;
+export default memo(TemplateThumb);

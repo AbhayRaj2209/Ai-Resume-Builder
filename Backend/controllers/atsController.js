@@ -7,219 +7,53 @@ import {
     describeGeminiFailure,
     reviewResumeForJob
 } from '../services/geminiService.js';
+import { analyzeResume, matchJobKeywords } from '../services/atsScorer.js';
 
 const MAX_PDF_SIZE_BYTES = 10 * 1024 * 1024;
 const MAX_PDF_PAGES = 20;
 
-// Enhanced Local ATS scoring algorithm
-export const analyzeResumeLocally = (resumeText) => {
-    const text = resumeText.toLowerCase().replace(/\s+/g, ' ');
-    let score = 0;
-    const strengths = [];
-    const improvements = [];
-    const recommendations = [];
+// Enhancv-style ATS readiness scoring lives in services/atsScorer.js.
+export const analyzeResumeLocally = (resumeText, meta) => analyzeResume(resumeText, meta);
 
-    // 1. Check for essential sections (25 points)
-    const sections = {
-        'contact': {
-            keywords: ['email', 'phone', 'contact'],
-            weight: 5
-        },
-        'education': {
-            keywords: ['education', 'academic', 'university', 'college', 'bachelor', 'master', 'b.tech', 'm.tech', 'b.e', 'bsc', 'msc'],
-            weight: 5
-        },
-        'experience': {
-            keywords: ['experience', 'employment', 'internship', 'professional experience', 'work history'],
-            weight: 5
-        },
-        'skills': {
-            keywords: ['skills', 'technologies', 'technical skills', 'core competencies'],
-            weight: 5
-        },
-        'projects': {
-            keywords: ['projects', 'selected projects', 'personal projects', 'project experience'],
-            weight: 5
-        }
+// A horizontal gap wider than this many font sizes on one line is a column break (a section
+// label in a margin column, right-aligned dates), as ATS parsers treat it.
+const COLUMN_GAP_FONT_SIZES = 3;
+
+// Rebuilds visual lines from pdf.js text items so headings and bullets survive extraction.
+export const extractPageText = (items) => {
+    const lines = [];
+    let current = '';
+    let lastY = null;
+    let lastRight = null;
+    const endLine = () => {
+        if (current) lines.push(current);
+        current = '';
+        lastY = null;
+        lastRight = null;
     };
-
-    let sectionsFound = 0;
-    let sectionScore = 0;
-    for (const [section, config] of Object.entries(sections)) {
-        const sectionPattern = new RegExp(`(?:^|\\n|\\s)(${config.keywords.map(keyword => keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?:$|\\n|\\s|:)`, 'i');
-        if (sectionPattern.test(resumeText)) {
-            sectionsFound++;
-            sectionScore += config.weight;
-            strengths.push(`✓ ${section.charAt(0).toUpperCase() + section.slice(1)} section detected`);
-        } else {
-            improvements.push(`✗ Add a clear ${section} section`);
-        }
-    }
-    score += sectionScore;
-
-    // 2. Check for action verbs (15 points)
-    const actionVerbs = [
-        'developed', 'created', 'managed', 'led', 'implemented', 'designed', 'built', 
-        'improved', 'increased', 'reduced', 'achieved', 'delivered', 'coordinated', 
-        'analyzed', 'resolved', 'automated', 'optimized', 'integrated', 'deployed',
-        'collaborated', 'mentored', 'trained', 'launched', 'executed', 'established',
-        'streamlined', 'enhanced', 'spearheaded', 'initiated', 'maintained', 'configured'
-    ];
-    const actionVerbPattern = new RegExp(`\\b(${actionVerbs.join('|')})\\b`, 'gi');
-    const actionVerbsFound = [...new Set((resumeText.match(actionVerbPattern) || []).map(verb => verb.toLowerCase()))];
-    if (actionVerbsFound.length >= 8) {
-        score += 15;
-        strengths.push(`✓ Excellent use of action verbs (${actionVerbsFound.length} found)`);
-    } else if (actionVerbsFound.length >= 4) {
-        score += 10;
-        recommendations.push('Add more action verbs like "implemented", "optimized", "deployed"');
-    } else {
-        score += 5;
-        improvements.push('✗ Use action verbs to describe achievements');
-    }
-
-    // 3. Check for quantifiable achievements (15 points)
-    const quantifiablePattern = /\b\d+(?:\.\d+)?\s*(?:%|\+|x|users?|customers?|clients?|projects?|applications?|apps?|team members?|people|years?|months?|weeks?)(?=\s|$|[.,;:])/gi;
-    const quantifiableMatches = resumeText.match(quantifiablePattern) || [];
-    const quantifiableCount = new Set(quantifiableMatches.map(match => match.toLowerCase().replace(/\s+/g, ' ').trim())).size;
-
-    if (quantifiableCount >= 4) {
-        score += 15;
-        strengths.push(`✓ Strong quantifiable achievements (${quantifiableCount} metrics found)`);
-    } else if (quantifiableCount >= 2) {
-        score += 10;
-        recommendations.push('Add more metrics like "reduced load time by 40%" or "served 1000+ users"');
-    } else {
-        score += 3;
-        improvements.push('✗ Add numbers to quantify your impact (%, users, time saved)');
-    }
-
-    // 4. Check for technical skills (15 points)
-    const techCategories = {
-        'programming': ['javascript', 'python', 'java', 'c++', 'c#', 'typescript', 'ruby', 'go', 'rust', 'php', 'swift', 'kotlin'],
-        'frontend': ['react', 'angular', 'vue', 'html', 'css', 'sass', 'tailwind', 'bootstrap', 'next.js', 'nextjs', 'redux'],
-        'backend': ['node', 'express', 'django', 'flask', 'spring', 'fastapi', 'nest.js', 'graphql', 'rest api', 'api'],
-        'database': ['mongodb', 'mysql', 'postgresql', 'sql', 'redis', 'firebase', 'dynamodb', 'oracle', 'sqlite'],
-        'devops': ['docker', 'kubernetes', 'aws', 'azure', 'gcp', 'jenkins', 'ci/cd', 'github actions', 'terraform'],
-        'tools': ['git', 'github', 'gitlab', 'jira', 'figma', 'postman', 'vscode', 'linux', 'npm', 'webpack']
-    };
-
-    let techFound = [];
-    let categoriesFound = new Set();
-    for (const [category, skills] of Object.entries(techCategories)) {
-        skills.forEach(skill => {
-            const escapedSkill = skill.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-            if (new RegExp(`(?:^|[^a-z0-9+#])${escapedSkill}(?=$|[^a-z0-9+#])`, 'i').test(text)) {
-                techFound.push(skill);
-                categoriesFound.add(category);
+    for (const item of items) {
+        if (typeof item.str !== 'string') continue;
+        const [, , , scaleY, x, y] = item.transform;
+        const fontSize = Math.abs(scaleY) || 10;
+        if (item.str.trim()) {
+            if (lastY !== null && Math.abs(y - lastY) > fontSize * 0.5) {
+                endLine();
+            } else if (lastRight !== null && x - lastRight > fontSize * COLUMN_GAP_FONT_SIZES) {
+                endLine();
+            } else if (current && lastRight !== null && x - lastRight > fontSize * 0.15 && !/\s$/.test(current)) {
+                current += ' ';
             }
-        });
+            current += item.str;
+            lastY = y;
+            lastRight = x + (item.width || 0);
+        } else if (current && !/\s$/.test(current)) {
+            // Whitespace items can span a whole column gap, so they don't move lastRight.
+            current += ' ';
+        }
+        if (item.hasEOL) endLine();
     }
-
-    if (techFound.length >= 10) {
-        score += 15;
-        strengths.push(`✓ Comprehensive technical skills (${techFound.length} technologies across ${categoriesFound.size} categories)`);
-    } else if (techFound.length >= 5) {
-        score += 10;
-        strengths.push(`✓ Good technical coverage (${techFound.length} technologies)`);
-    } else if (techFound.length >= 2) {
-        score += 5;
-        recommendations.push('List more relevant technical skills');
-    } else {
-        improvements.push('✗ Add technical skills relevant to your target role');
-    }
-
-    // 5. Resume length & density check (10 points)
-    const wordCount = resumeText.split(/\s+/).filter(w => w.length > 0).length;
-    const lineCount = resumeText.split('\n').filter(l => l.trim().length > 0).length;
-    
-    if (wordCount >= 250 && wordCount <= 700) {
-        score += 10;
-        strengths.push(`✓ Optimal resume length (${wordCount} words)`);
-    } else if (wordCount < 250) {
-        score += 5;
-        improvements.push(`✗ Resume is too brief (${wordCount} words) - add more details`);
-    } else {
-        score += 5;
-        recommendations.push(`Resume is lengthy (${wordCount} words) - consider condensing`);
-    }
-
-    // 6. Contact information check (10 points)
-    let contactScore = 0;
-    const hasEmail = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/.test(resumeText);
-    const hasPhone = /(\+91|91)?[\s-]?\d{10}|\d{3}[-.\s]?\d{3}[-.\s]?\d{4}/.test(resumeText);
-    const hasLinkedIn = /linkedin\.com|linkedin/i.test(resumeText);
-    const hasGitHub = /github\.com|github/i.test(resumeText);
-    const hasPortfolio = /portfolio|website|\.com|\.io|\.dev/i.test(resumeText);
-
-    if (hasEmail) { contactScore += 3; strengths.push('✓ Email present'); }
-    else { improvements.push('✗ Add professional email'); }
-    
-    if (hasPhone) { contactScore += 2; }
-    else { recommendations.push('Consider adding phone number'); }
-    
-    if (hasLinkedIn) { contactScore += 2; strengths.push('✓ LinkedIn profile included'); }
-    else { recommendations.push('Add LinkedIn profile URL'); }
-    
-    if (hasGitHub) { contactScore += 2; strengths.push('✓ GitHub profile included'); }
-    else { recommendations.push('Add GitHub profile for tech roles'); }
-    
-    if (hasPortfolio) { contactScore += 1; }
-    
-    score += contactScore;
-
-    // 7. Professional summary/objective check (5 points)
-    const hasSummary = /(?:^|\n|\s)(summary|objective|professional profile|about me|career objective)(?:$|\n|\s|:)/i.test(resumeText);
-    if (hasSummary) {
-        score += 5;
-        strengths.push('✓ Professional summary/objective present');
-    } else {
-        recommendations.push('Add a brief professional summary at the top');
-    }
-
-    // 8. Certifications & achievements (5 points)
-    const hasCertifications = /(?:^|\n|\s)(certifications?|awards?|achievements?|honors?|recognition)(?:$|\n|\s|:)/i.test(resumeText);
-    if (hasCertifications) {
-        score += 5;
-        strengths.push('✓ Certifications/achievements mentioned');
-    } else {
-        recommendations.push('Add certifications or notable achievements');
-    }
-
-    // Format analysis
-    let formatAnalysis = `📊 Resume Analysis Summary:\n`;
-    formatAnalysis += `• Word count: ${wordCount} words\n`;
-    formatAnalysis += `• Sections found: ${sectionsFound}/5 essential sections\n`;
-    formatAnalysis += `• Action verbs: ${actionVerbsFound.length} strong verbs used\n`;
-    formatAnalysis += `• Technical skills: ${techFound.length} technologies detected\n`;
-    formatAnalysis += `• Quantifiable metrics: ${quantifiableCount} numbers/percentages found\n`;
-    formatAnalysis += `• Tech categories covered: ${Array.from(categoriesFound).join(', ') || 'None detected'}`;
-
-    // A score of 100 is reserved for resumes with evidence in every major area.
-    // This prevents keyword-heavy but incomplete resumes from appearing perfect.
-    const hasAllCoreEvidence = sectionsFound === 5
-        && actionVerbsFound.length >= 8
-        && quantifiableCount >= 4
-        && techFound.length >= 10
-        && hasEmail
-        && hasPhone
-        && hasSummary;
-    if (!hasAllCoreEvidence) {
-        score = Math.min(score, 95);
-    }
-
-    // Ensure score is within bounds
-    score = Math.min(Math.round(score), 100);
-    score = Math.max(score, 15);
-
-    // Sort and limit arrays
-    return {
-        score,
-        strengths: strengths.slice(0, 6),
-        improvements: improvements.slice(0, 5),
-        formatAnalysis,
-        recommendations: recommendations.slice(0, 5)
-    };
+    endLine();
+    return lines.map((line) => line.replace(/\s+/g, ' ').trim()).filter(Boolean).join('\n');
 };
 
 export const checkATSScore = async (req, res) => {
@@ -250,11 +84,13 @@ export const checkATSScore = async (req, res) => {
         const adultConfirmed = req.body?.adultConfirmed === 'true';
 
         let resumeText = '';
+        let pageCount = 0;
 
         try {
             const uint8Array = new Uint8Array(resumeFile.data);
             const loadingTask = pdfjsLib.getDocument({ data: uint8Array });
             const pdf = await loadingTask.promise;
+            pageCount = pdf.numPages;
             if (pdf.numPages > MAX_PDF_PAGES) {
                 await loadingTask.destroy();
                 return res.status(413).json({ message: `Resume PDF must have ${MAX_PDF_PAGES} pages or fewer` });
@@ -263,7 +99,7 @@ export const checkATSScore = async (req, res) => {
             for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
                 const page = await pdf.getPage(pageNum);
                 const textContent = await page.getTextContent();
-                resumeText += `${textContent.items.map((item) => item.str).join(' ')}\n`;
+                resumeText += `${extractPageText(textContent.items)}\n`;
                 if (resumeText.length > MAX_RESUME_TEXT_LENGTH) {
                     await loadingTask.destroy();
                     return res.status(413).json({ message: 'Extracted resume text exceeds the analysis limit' });
@@ -279,7 +115,10 @@ export const checkATSScore = async (req, res) => {
             return res.status(400).json({ message: 'No selectable text was found. Scanned PDFs need OCR before analysis.' });
         }
 
-        const atsAnalysis = analyzeResumeLocally(resumeText);
+        const atsAnalysis = {
+            ...analyzeResume(resumeText, { pages: pageCount, fileSizeBytes: resumeFile.size }),
+            keywordMatch: jobDescription ? matchJobKeywords(resumeText, jobDescription) : null
+        };
         let jobMatch = null;
         let aiStatus = {
             code: 'not_requested',

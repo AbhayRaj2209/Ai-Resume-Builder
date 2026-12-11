@@ -1,80 +1,128 @@
-// src/data/templates.js — single source of truth for the template catalog
+// src/data/templates.js — single source of truth for the template catalog.
+// To add a template: create components/templates/<Name>Template.{jsx,css}, add an entry here,
+// and register the component in src/resume/registry.js.
+//
+// ats: single-column, no graphics in the text flow — the safest layouts for automated parsers.
 
 export const templates = [
     {
         id: 'classic',
-        name: 'Classic Professional',
-        description: 'Traditional serif layout suited to corporate and campus roles.',
+        name: 'Classic',
+        description: 'Centred serif header and ruled headings. Timeless for corporate and campus roles.',
         category: 'Professional',
-        color: '#111111',
-        layout: 'single',
-    },
-    {
-        id: 'modern',
-        name: 'Modern Minimalist',
-        description: 'Clean sidebar layout with a contemporary feel.',
-        category: 'Modern',
-        color: '#111111',
-        layout: 'sidebar',
-    },
-    {
-        id: 'creative',
-        name: 'Creative Column',
-        description: 'Distinctive accent stripe and two-column flow.',
-        category: 'Creative',
-        color: '#111111',
-        layout: 'accent',
-    },
-    {
-        id: 'overleaf',
-        name: 'Academic LaTeX',
-        description: 'Research-style layout inspired by LaTeX CVs.',
-        category: 'Academic',
-        color: '#111111',
-        layout: 'split',
+        accent: '#1f2937',
+        columns: 1,
+        ats: true,
     },
     {
         id: 'jakes',
         name: "Jake's Resume",
-        description: 'The dense, recruiter-favourite one-pager.',
+        description: 'The dense, recruiter-favourite LaTeX one-pager.',
         category: 'Professional',
-        color: '#111111',
-        layout: 'centered',
+        accent: '#111111',
+        columns: 1,
+        ats: true,
+    },
+    {
+        id: 'simple',
+        name: 'Simple',
+        description: 'Plain and airy. The safest pick when applying through job portals.',
+        category: 'Minimal',
+        accent: '#2563eb',
+        columns: 1,
+        ats: true,
+    },
+    {
+        id: 'corporate',
+        name: 'Corporate',
+        description: 'Bold colour rule and tinted section bars with a crisp sans-serif body.',
+        category: 'Professional',
+        accent: '#1e3a8a',
+        columns: 1,
+        ats: true,
+    },
+    {
+        id: 'modern',
+        name: 'Modern Sidebar',
+        description: 'Tinted sidebar for contact and skills, experience front and centre.',
+        category: 'Modern',
+        accent: '#0f766e',
+        columns: 2,
+        ats: false,
+    },
+    {
+        id: 'compact',
+        name: 'Compact',
+        description: 'Dense two-column layout that fits years of experience on one page.',
+        category: 'Modern',
+        accent: '#1e3a8a',
+        columns: 2,
+        ats: false,
+    },
+    {
+        id: 'swiss',
+        name: 'Swiss Grid',
+        description: 'Section labels in a margin column on a strict typographic grid.',
+        category: 'Minimal',
+        accent: '#9f1239',
+        columns: 1,
+        ats: true,
     },
     {
         id: 'executive',
-        name: 'Executive Elite',
-        description: 'Premium presentation for senior positions.',
+        name: 'Executive',
+        description: 'Colour banner, serif type and a highlighted profile for senior roles.',
         category: 'Executive',
-        color: '#111111',
-        layout: 'banner',
+        accent: '#1e3a8a',
+        columns: 1,
+        ats: true,
+    },
+    {
+        id: 'overleaf',
+        name: 'Academic CV',
+        description: 'LaTeX-style CV with dates in the margin and education first.',
+        category: 'Academic',
+        accent: '#1e3a8a',
+        columns: 1,
+        ats: true,
     },
     {
         id: 'tech',
         name: 'Tech Stack',
-        description: 'Code-inspired styling for software engineers.',
+        description: 'Monospace accents and a skills grid up top for engineers.',
         category: 'Tech',
-        color: '#111111',
-        layout: 'dark',
+        accent: '#047857',
+        columns: 1,
+        ats: true,
+    },
+    {
+        id: 'creative',
+        name: 'Creative',
+        description: 'Full-bleed colour header with a two-column body.',
+        category: 'Creative',
+        accent: '#6b21a8',
+        columns: 2,
+        ats: false,
     },
     {
         id: 'designer',
-        name: 'Design Portfolio',
-        description: 'Bold headings and a timeline to show your craft.',
+        name: 'Timeline',
+        description: 'Oversized name and an experience timeline to show your journey.',
         category: 'Creative',
-        color: '#111111',
-        layout: 'sidebar',
+        accent: '#b45309',
+        columns: 2,
+        ats: false,
     },
-    {
-        id: 'simple',
-        name: 'Simple & Clean',
-        description: 'Minimal styling that keeps the focus on content.',
-        category: 'Modern',
-        color: '#111111',
-        layout: 'single',
-    },
-];
+].map((template) => ({ ...template, color: template.accent }));
 
-export const categories = ['All', ...new Set(templates.map((t) => t.category))];
+export const ATS_FILTER = 'ATS-friendly';
+
+export const categories = ['All', ATS_FILTER, ...new Set(templates.map((t) => t.category))];
+
+export const filterTemplates = (category) => {
+    if (category === 'All') return templates;
+    if (category === ATS_FILTER) return templates.filter((t) => t.ats);
+    return templates.filter((t) => t.category === category);
+};
 
 export const getTemplate = (id) => templates.find((t) => t.id === id) || templates[0];

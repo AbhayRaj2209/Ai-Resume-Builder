@@ -26,3 +26,53 @@ export const logout = () => {
     localStorage.removeItem('token');
     window.location.href = '/login';
 };
+
+// Where to go after logging in. Kept in sessionStorage so it survives the OAuth round trip.
+const RETURN_KEY = 'returnAfterLogin';
+
+const isSafePath = (path) => typeof path === 'string' && path.startsWith('/') && !path.startsWith('//');
+
+export const takeReturnPath = (fallback) => {
+    let path = null;
+    try {
+        path = sessionStorage.getItem(RETURN_KEY);
+        sessionStorage.removeItem(RETURN_KEY);
+    } catch { /* storage unavailable */ }
+    return isSafePath(path) && !path.startsWith('/login') ? path : fallback;
+};
+
+// Call when the API answers 401: the token is missing, expired or revoked.
+export const handleSessionExpired = () => {
+    try {
+        sessionStorage.setItem(RETURN_KEY, window.location.pathname + window.location.search);
+    } catch { /* storage unavailable */ }
+    localStorage.removeItem('token');
+    window.location.href = '/login?expired=1';
+};
+
+// Unsaved editor changes, kept locally so a session expiry doesn't lose them.
+const draftKey = (resumeId) => `resumeDraft:${resumeId || 'new'}`;
+
+export const saveDraft = (resumeId, draft) => {
+    try {
+        localStorage.setItem(draftKey(resumeId), JSON.stringify({ ...draft, savedAt: Date.now() }));
+    } catch { /* storage full or unavailable */ }
+};
+
+const DRAFT_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+
+// Kept until clearDraft() so a draft survives until it has actually been saved.
+export const readDraft = (resumeId) => {
+    try {
+        const draft = JSON.parse(localStorage.getItem(draftKey(resumeId)) || 'null');
+        return draft && Date.now() - draft.savedAt < DRAFT_MAX_AGE_MS ? draft : null;
+    } catch {
+        return null;
+    }
+};
+
+export const clearDraft = (resumeId) => {
+    try {
+        localStorage.removeItem(draftKey(resumeId));
+    } catch { /* storage unavailable */ }
+};

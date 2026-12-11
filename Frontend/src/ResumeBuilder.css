@@ -72,7 +72,27 @@
   background: #fff;
 }
 
-.ed-scaler-inner { transform-origin: top left; }
+.ed-scaler-inner { position: relative; transform-origin: top left; }
+
+/* Where each printed page ends (see ScaledPaper) */
+.ed-page-break {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 0;
+  border-top: 2px dashed color-mix(in srgb, var(--accent) 55%, transparent);
+  pointer-events: none;
+}
+.ed-page-break span {
+  position: absolute;
+  right: 8px;
+  top: 6px;
+  padding: 2px 10px;
+  border-radius: var(--radius-full);
+  background: var(--accent-solid);
+  color: var(--on-accent);
+  font: 600 12px/1.5 var(--font-sans);
+}
 
 /* The resume page itself always renders as paper, independent of the app theme */
 .ed-paper {
@@ -126,8 +146,13 @@
 /* ---------------------------------------------------------------
    Print: only the resume page, at true size
 ---------------------------------------------------------------- */
+/* US Letter, which every template is designed for. 0.5in top/bottom margins keep text off the
+   paper edge on later pages; page 1 has no top margin so full-bleed headers reach the edge.
+   Keep in sync with PRINT_MARGIN in components/ScaledPaper.jsx. */
+@page { size: letter; margin: 0.5in 0; }
+@page :first { margin-top: 0; }
+
 @media print {
-  @page { margin: 0; }
 
   html, body { background: #fff !important; }
 
@@ -135,6 +160,7 @@
   .app-footer,
   .skip-link,
   .ed-toolbar,
+  .ed-page-break,
   .ed-form-pane,
   .ed-preview-meta,
   .ui-toast-region { display: none !important; }

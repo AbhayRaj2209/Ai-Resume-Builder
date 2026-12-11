@@ -1,14 +1,17 @@
 import express from 'express';
 import passport from '../config/passport.js';
 import { oauthConfig } from '../config/env.js';
-import { signup, login, googleCallback, githubCallback, oauthFailure, requestPasswordReset, resetPassword } from '../controllers/authController.js';
+import { signup, login, verifyEmail, resendVerification, googleCallback, githubCallback, oauthFailure, requestPasswordReset, resetPassword } from '../controllers/authController.js';
+import { loginLimit, resendLimit, resetEmailLimit, signupLimit } from '../middleware/rateLimits.js';
 
 const router = express.Router();
 
-router.post('/signup', signup);
-router.post('/login', login);
-router.post('/forgot-password', requestPasswordReset);
-router.post('/reset-password', resetPassword);
+router.post('/signup', signupLimit, signup);
+router.post('/login', loginLimit, login);
+router.post('/forgot-password', resetEmailLimit, requestPasswordReset);
+router.post('/reset-password', loginLimit, resetPassword);
+router.post('/verify-email', loginLimit, verifyEmail);
+router.post('/resend-verification', resendLimit, resendVerification);
 
 // Lets the frontend know which social logins are available
 router.get('/providers', (req, res) => {

@@ -1,0 +1,68 @@
+.rs-compact {
+    padding: 34px 40px;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.rs-compact .cp-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 24px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--rs-accent);
+}
+
+.rs-compact .cp-name {
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    color: var(--rs-accent);
+}
+
+.rs-compact .cp-headline {
+    margin-top: 3px;
+    font-size: 13.5px;
+    font-weight: 500;
+}
+
+.rs-compact .rs-contacts--stack { font-size: 11px; }
+
+.rs-compact .rs-contacts--stack li {
+    justify-content: flex-end;
+    margin-bottom: 1px;
+}
+
+.rs-compact .rs-contacts--stack .rs-icon {
+    order: 2;
+    margin: 0 0 0 6px;
+    color: var(--rs-accent);
+}
+
+.rs-compact .cp-body {
+    display: grid;
+    grid-template-columns: 1fr 210px;
+    gap: 26px;
+}
+
+.rs-compact .rs-section { margin-top: 13px; }
+
+.rs-compact .rs-heading {
+    margin-bottom: 6px;
+    padding-bottom: 2px;
+    border-bottom: 1px solid var(--rs-rule);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--rs-accent);
+}
+
+.rs-compact .rs-entry + .rs-entry { margin-top: 8px; }
+
+.rs-compact aside .rs-entry-row { flex-direction: column; gap: 0; }
+
+.rs-compact aside .rs-skill-rows li + li { margin-top: 5px; }
+
+.rs-compact aside .rs-skill-label { display: block; }

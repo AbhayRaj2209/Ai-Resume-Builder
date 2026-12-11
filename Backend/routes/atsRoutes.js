@@ -2,8 +2,12 @@
 import express from 'express';
 import { rateLimit } from 'express-rate-limit';
 import { checkATSScore, getSuggestions } from '../controllers/atsController.js';
+import protect from '../middleware/authMiddleware.js';
 
 const router = express.Router();
+
+// Login required: these endpoints spend the server's Gemini quota.
+router.use(protect);
 const atsRateLimit = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 8,

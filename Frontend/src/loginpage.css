@@ -312,6 +312,8 @@
 
 .auth-forgot { align-self: flex-end; margin-top: -6px; }
 .auth-back { align-self: center; margin-top: 4px; }
+.auth-resend { display: block; margin: -6px 0 16px; font-size: 0.88rem; }
+.auth-verifying { display: grid; place-items: center; padding: 28px 0; color: var(--accent); }
 
 .auth-separator {
   display: flex;

@@ -1,0 +1,162 @@
+/* src/resume/base.css — reset and layout defaults shared by every template.
+   Everything is scoped to .rs so app styles never leak in and template styles never leak out.
+
+   Template rule: keep letter-spacing at or below 0.06em. Wider tracking is written into the PDF
+   glyph by glyph, and PDF readers (including ATS parsers) then read "E X P E R I E N C E".
+   tests/resumeModel.test.js enforces this. */
+
+.rs {
+    --rs-ink: #1f2328;
+    --rs-ink-2: #4b5260;
+    --rs-rule: #d9dce3;
+    box-sizing: border-box;
+    width: 816px;
+    /* One printed page: 11in minus the bottom print margin (see ScaledPaper.jsx). */
+    min-height: 1008px;
+    background: #fff;
+    color: var(--rs-ink);
+    font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+    font-size: 13px;
+    line-height: 1.45;
+    text-align: left;
+    overflow-wrap: anywhere;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+}
+
+.rs *,
+.rs *::before,
+.rs *::after {
+    box-sizing: border-box;
+}
+
+/* Zero-specificity resets so any single-class rule below or in a template wins. */
+:where(.rs) :where(h1, h2, h3, p, ul, li) {
+    margin: 0;
+    padding: 0;
+    font-size: inherit;
+    font-weight: inherit;
+}
+
+:where(.rs) :where(ul) { list-style: none; }
+
+:where(.rs) :where(a) {
+    color: inherit;
+    text-decoration: none;
+}
+
+.rs-sep {
+    margin: 0 0.5em;
+    opacity: 0.55;
+}
+
+.rs-icon {
+    flex-shrink: 0;
+    vertical-align: -1px;
+    margin-right: 5px;
+}
+
+/* Contacts */
+.rs-contacts--inline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    row-gap: 2px;
+}
+
+.rs-contact {
+    display: inline-flex;
+    align-items: center;
+}
+
+.rs-contacts--stack li {
+    display: flex;
+    align-items: center;
+    margin-bottom: 5px;
+}
+
+/* Sections */
+.rs-section { margin-top: 16px; }
+
+.rs-heading {
+    font-weight: 700;
+    margin-bottom: 7px;
+}
+
+/* Entries */
+.rs-entry {
+    break-inside: avoid;
+    page-break-inside: avoid;
+}
+
+.rs-entry + .rs-entry { margin-top: 10px; }
+
+.rs-entry-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+}
+
+.rs-entry-title { font-weight: 700; }
+
+.rs-entry-dates,
+.rs-entry-meta {
+    flex-shrink: 0;
+    white-space: nowrap;
+    color: var(--rs-ink-2);
+    font-size: 0.92em;
+}
+
+.rs-entry-org { color: var(--rs-ink-2); }
+
+.rs-entry--gutter {
+    display: grid;
+    grid-template-columns: 112px 1fr;
+    gap: 14px;
+}
+
+.rs-entry--gutter .rs-entry-dates { white-space: normal; padding-top: 1px; }
+
+.rs-bullets { margin-top: 4px; }
+
+/* Native list markers, not positioned ::before bullets: Chrome writes PDF text in paint order and
+   positioned elements paint last, which moved every bullet after all headings for ATS parsers.
+   A string marker is emitted as a real "•" glyph right before its line. Templates restyle bullets
+   through li::marker. Avoid position on any element that contains text, for the same reason. */
+.rs-bullets,
+.rs-list { padding-left: 16px; }
+
+.rs-bullets li,
+.rs-list li {
+    list-style: '•' outside;
+    padding-left: 5px;
+}
+
+.rs-bullets li + li,
+.rs-list li + li { margin-top: 2px; }
+
+.rs-project-link { text-decoration: underline; }
+
+.rs-project .rs-text { margin-top: 2px; }
+
+/* Skills */
+.rs-skill-rows li + li { margin-top: 2px; }
+
+.rs-skill-group + .rs-skill-group { margin-top: 8px; }
+
+.rs-skill-label { font-weight: 700; }
+
+.rs-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 4px;
+}
+
+.rs-chips li {
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: var(--rs-accent-soft);
+    font-size: 0.92em;
+}

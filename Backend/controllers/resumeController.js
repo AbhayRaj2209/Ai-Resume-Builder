@@ -1,42 +1,48 @@
+import mongoose from 'mongoose';
 import Resume from '../models/Resume.js';
+
+// Fields a client may write. Anything else in the body (owner, _id, timestamps) is ignored.
+const EDITABLE_FIELDS = [
+  'name', 'headline', 'email', 'phone', 'location', 'linkedin', 'github',
+  'summary', 'education', 'experience', 'skills', 'projects',
+  'achievements', 'certifications', 'languages', 'latexSource', 'template', 'accentColor'
+];
+
+export const pickEditable = (body = {}) => Object.fromEntries(
+  EDITABLE_FIELDS.filter((field) => body[field] !== undefined).map((field) => [field, body[field]])
+);
+
+// Every query is scoped to the logged-in user. Another user's resume and a malformed id
+// both answer 404, so ids can't be probed for existence.
+const ownedBy = (req) => {
+  if (!mongoose.isValidObjectId(req.params.id)) return null;
+  return { _id: req.params.id, owner: req.user._id };
+};
+
+const notFound = (res) => res.status(404).json({ error: 'Not found', message: 'Resume not found' });
+
+const validationError = (res, error) => res.status(400).json({ error: 'Validation error', details: error.message });
 
 // Save a new resume
 export const saveResume = async (req, res) => {
   try {
-    // Validate required fields
-    const { name, email } = req.body;
-    if (!name || !email) {
-      return res.status(400).json({ 
-        error: 'Missing required fields', 
-        details: 'Name and email are required' 
+    const fields = pickEditable(req.body);
+    if (!fields.name || !fields.email) {
+      return res.status(400).json({
+        error: 'Missing required fields',
+        details: 'Name and email are required'
       });
     }
 
-    const newResume = new Resume(req.body);
-    await newResume.save();
-    res.status(201).json({ 
+    const newResume = await Resume.create({ ...fields, owner: req.user._id });
+    res.status(201).json({
       message: 'Resume saved successfully',
       resumeId: newResume._id
     });
   } catch (error) {
+    if (error.name === 'ValidationError') return validationError(res, error);
     console.error('Save error:', error);
-    
-    // Handle specific MongoDB errors
-    if (error.name === 'ValidationError') {
-      return res.status(400).json({ 
-        error: 'Validation error', 
-        details: error.message 
-      });
-    }
-    
-    if (error.code === 11000) {
-      return res.status(409).json({ 
-        error: 'Duplicate entry', 
-        details: 'A resume with this email already exists' 
-      });
-    }
-
-    res.status(500).json({ 
+    res.status(500).json({
       error: 'Internal server error',
       message: 'Failed to save resume'
     });
@@ -46,31 +52,27 @@ export const saveResume = async (req, res) => {
 // Get resume by ID
 export const getResumeById = async (req, res) => {
   try {
-    const resume = await Resume.findById(req.params.id);
-    if (!resume) {
-      return res.status(404).json({ 
-        error: 'Not found',
-        message: 'Resume not found' 
-      });
-    }
+    const filter = ownedBy(req);
+    const resume = filter && await Resume.findOne(filter);
+    if (!resume) return notFound(res);
     res.json(resume);
   } catch (error) {
     console.error('Fetch error:', error);
-    res.status(500).json({ 
+    res.status(500).json({
       error: 'Internal server error',
       message: 'Failed to fetch resume'
     });
   }
 };
 
-// Get all resumes
+// Get the logged-in user's resumes
 export const getAllResumes = async (req, res) => {
   try {
-    const resumes = await Resume.find().sort({ updatedAt: -1 });
+    const resumes = await Resume.find({ owner: req.user._id }).sort({ updatedAt: -1 });
     res.json({ resumes });
   } catch (error) {
     console.error('Fetch all resumes error:', error);
-    res.status(500).json({ 
+    res.status(500).json({
       error: 'Internal server error',
       message: 'Failed to fetch resumes'
     });
@@ -80,17 +82,13 @@ export const getAllResumes = async (req, res) => {
 // Delete resume by ID
 export const deleteResume = async (req, res) => {
   try {
-    const resume = await Resume.findByIdAndDelete(req.params.id);
-    if (!resume) {
-      return res.status(404).json({ 
-        error: 'Not found',
-        message: 'Resume not found' 
-      });
-    }
+    const filter = ownedBy(req);
+    const resume = filter && await Resume.findOneAndDelete(filter);
+    if (!resume) return notFound(res);
     res.json({ message: 'Resume deleted successfully' });
   } catch (error) {
     console.error('Delete error:', error);
-    res.status(500).json({ 
+    res.status(500).json({
       error: 'Internal server error',
       message: 'Failed to delete resume'
     });
@@ -100,21 +98,18 @@ export const deleteResume = async (req, res) => {
 // Update resume by ID
 export const updateResume = async (req, res) => {
   try {
-    const resume = await Resume.findByIdAndUpdate(
-      req.params.id, 
-      req.body, 
+    const filter = ownedBy(req);
+    const resume = filter && await Resume.findOneAndUpdate(
+      filter,
+      { $set: pickEditable(req.body) },
       { new: true, runValidators: true }
     );
-    if (!resume) {
-      return res.status(404).json({ 
-        error: 'Not found',
-        message: 'Resume not found' 
-      });
-    }
+    if (!resume) return notFound(res);
     res.json({ message: 'Resume updated successfully', resume });
   } catch (error) {
+    if (error.name === 'ValidationError') return validationError(res, error);
     console.error('Update error:', error);
-    res.status(500).json({ 
+    res.status(500).json({
       error: 'Internal server error',
       message: 'Failed to update resume'
     });

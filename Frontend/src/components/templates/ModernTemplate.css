@@ -1,40 +1,85 @@
-.modern-resume {
-    --accent: #0f172a; /* dark */
-    --primary: #4f46e5; /* indigo */
+.rs-modern {
     display: grid;
-    grid-template-columns: 260px 1fr;
-    gap: 24px;
-    background: linear-gradient(180deg,#ffffff,#fbfdff);
-    padding: 28px;
-    min-height: 1122px;
-    font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
-    color: var(--accent);
+    grid-template-columns: 250px 1fr;
+    font-size: 12.8px;
 }
-.modern-side {
-    background: linear-gradient(180deg, rgba(79,70,229,0.06), rgba(6,182,212,0.03));
-    padding: 18px;
-    border-radius: 10px;
-    border: 1px solid rgba(79,70,229,0.06);
+
+.rs-modern .md-side {
+    padding: 44px 26px;
+    background: var(--rs-accent-soft);
 }
-.side-profile .side-name {
-    font-size: 18px;
+
+.rs-modern .md-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 72px;
+    height: 72px;
+    margin-bottom: 8px;
+    border-radius: 50%;
+    background: var(--rs-accent);
+    color: var(--rs-on-accent);
+    font-family: 'Poppins', sans-serif;
+    font-size: 26px;
+    font-weight: 600;
+}
+
+.rs-modern .md-side .rs-section { margin-top: 22px; }
+
+.rs-modern .md-side .rs-heading {
+    margin-bottom: 8px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--rs-accent);
+}
+
+.rs-modern .md-side .rs-contacts--stack { font-size: 12px; }
+
+.rs-modern .md-side .rs-icon { color: var(--rs-accent); }
+
+.rs-modern .md-side .rs-chips li { background: #fff; }
+
+.rs-modern .md-side .rs-skill-label { font-size: 12px; color: var(--rs-ink-2); }
+
+.rs-modern .md-main { padding: 44px 40px; }
+
+.rs-modern .md-name {
+    font-family: 'Poppins', sans-serif;
+    font-size: 32px;
     font-weight: 700;
-    color: var(--primary);
+    line-height: 1.1;
+    letter-spacing: -0.01em;
 }
-.side-profile .side-role { color:#6b7280; font-size: 13px; margin-bottom: 12px; }
-.side-block { margin-top: 16px; }
-.side-block h4 { margin: 0 0 8px 0; font-size: 13px; color:#374151; }
-.skill-list { display:flex; flex-wrap:wrap; gap:8px }
-.skill-pill { background:linear-gradient(90deg,#eef2ff,#eef6ff); color:var(--primary); padding:6px 8px; border-radius:999px; font-size:12px; box-shadow: 0 1px 0 rgba(79,70,229,0.04) }
-.modern-main { padding: 6px 4px; }
-.modern-header h1 { margin: 0; font-size: 26px; color:var(--primary) }
-.modern-header .subtle { color:#6b7280; margin-top:6px }
-/* These two rules were historically global and every template's layout relies on them.
-   :where() keeps the original (element-level) specificity while confining them to the resume paper. */
-:where(.ed-paper) section { margin-top: 18px; }
-:where(.ed-paper) section h3 { margin:0 0 6px 0; font-size:15px; color:var(--primary) }
-.section-content { color:#374151; line-height:1.5 }
-.proj-row { margin-bottom:10px }
-.proj-link { margin-left:8px; font-size:12px; color:var(--primary); text-decoration:none }
-.proj-link:hover { text-decoration:underline }
-.proj-desc { color:#374151; margin-top:4px }
+
+.rs-modern .md-headline {
+    margin-top: 4px;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--rs-accent);
+}
+
+.rs-modern .md-main .rs-section { margin-top: 22px; }
+
+.rs-modern .md-main .rs-heading {
+    font-family: 'Poppins', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--rs-accent);
+}
+
+.rs-modern .md-main .rs-heading::after {
+    content: '';
+    display: block;
+    width: 28px;
+    height: 3px;
+    margin-top: 4px;
+    border-radius: 2px;
+    background: var(--rs-accent);
+}
+
+.rs-modern .rs-entry-dates { color: var(--rs-accent); font-weight: 500; }

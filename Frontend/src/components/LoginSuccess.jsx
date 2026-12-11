@@ -1,23 +1,22 @@
 import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Icon from './Icon';
+import { takeReturnPath } from '../utils/auth';
 import './Layout.css';
 
 const LoginSuccess = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    // The API redirects here with the token in the fragment (#token=...).
-    // ?token=... is still accepted for older links.
-    const hashParams = new URLSearchParams(window.location.hash.slice(1));
-    const queryParams = new URLSearchParams(window.location.search);
-    const token = hashParams.get('token') || queryParams.get('token');
+    // The API redirects here with the token in the fragment (#token=...). Tokens in the
+    // query string are not accepted: a crafted link could log someone into another account.
+    const token = new URLSearchParams(window.location.hash.slice(1)).get('token');
 
     if (token) {
       // Save the token so ProtectedRoute allows access
       localStorage.setItem('token', token);
       window.history.replaceState({}, '', '/login-success');
-      navigate('/', { replace: true });
+      navigate(takeReturnPath('/'), { replace: true });
     } else {
       navigate('/login', { replace: true });
     }

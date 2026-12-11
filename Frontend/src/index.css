@@ -140,7 +140,7 @@ body {
 /* App-level element defaults. Wrapped in :where() (zero specificity) and
    excluded from .ed-paper so they never leak into the resume templates,
    which must look identical in light and dark mode. */
-:where(h1, h2, h3, h4):where(:not(.ed-paper *)) {
+:where(h1, h2, h3, h4):where(:not(.ed-paper *, .rs *)) {
   font-family: var(--font-display);
   color: var(--text);
   line-height: 1.2;
@@ -148,19 +148,19 @@ body {
   margin: 0;
 }
 
-:where(p):where(:not(.ed-paper *)) { margin: 0; }
+:where(p):where(:not(.ed-paper *, .rs *)) { margin: 0; }
 
-:where(a):where(:not(.ed-paper *)) {
+:where(a):where(:not(.ed-paper *, .rs *)) {
   color: var(--accent-text);
   text-decoration: none;
 }
 
-:where(button, input, textarea, select):where(:not(.ed-paper *)) {
+:where(button, input, textarea, select):where(:not(.ed-paper *, .rs *)) {
   font: inherit;
   color: inherit;
 }
 
-:where(img, svg):where(:not(.ed-paper *)) { display: block; max-width: 100%; }
+:where(img, svg):where(:not(.ed-paper *, .rs *)) { display: block; max-width: 100%; }
 
 [hidden] { display: none !important; }
 

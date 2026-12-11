@@ -1,0 +1,66 @@
+/* src/components/AccentPicker.css */
+
+.ap { position: relative; }
+
+.ap-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--border-strong);
+}
+
+.ap-panel {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 30;
+    width: 196px;
+    padding: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+    animation: ui-fade-up 0.18s var(--ease);
+}
+
+.ap-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+}
+
+.ap-swatch {
+    aspect-ratio: 1;
+    padding: 0;
+    border: 2px solid var(--surface);
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px var(--border-strong);
+    cursor: pointer;
+    transition: transform 0.15s ease;
+}
+.ap-swatch:hover { transform: scale(1.1); }
+.ap-swatch[aria-checked='true'] { box-shadow: 0 0 0 2px var(--text); }
+.ap-swatch:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--surface), var(--ring); }
+
+.ap-custom {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    color: var(--text-2);
+    font-size: 0.82rem;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.ap-custom input {
+    width: 28px;
+    height: 22px;
+    padding: 0;
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
+    background: none;
+    cursor: pointer;
+}

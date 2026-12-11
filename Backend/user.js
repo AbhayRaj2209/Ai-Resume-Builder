@@ -28,6 +28,11 @@ const userSchema = new mongoose.Schema(
       sparse: true,
       trim: true
     },
+    // false until the owner clicks the emailed link. Accounts created before verification
+    // existed have no value and count as verified (see isEmailVerified).
+    emailVerified: {
+      type: Boolean
+    },
     displayName: {
       type: String,
       trim: true,
@@ -48,6 +53,8 @@ const userSchema = new mongoose.Schema(
     versionKey: false
   }
 );
+
+export const isEmailVerified = (user) => user.emailVerified !== false;
 
 export default mongoose.model('User', userSchema);
 

@@ -2,12 +2,27 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
 
 export const PAPER_WIDTH = 816; // 8.5in @ 96dpi — the width every template is designed for
+export const PAPER_HEIGHT = 1056; // 11in @ 96dpi
+// Printed pages get a 0.5in margin top and bottom, except the top of page 1 (full-bleed headers).
+// Keep in sync with @page in ResumeBuilder.css and the .rs min-height in resume/base.css.
+export const PRINT_MARGIN = 48;
+export const FIRST_PAGE_HEIGHT = PAPER_HEIGHT - PRINT_MARGIN;
+const NEXT_PAGE_HEIGHT = PAPER_HEIGHT - 2 * PRINT_MARGIN;
 
-const ScaledPaper = ({ paperRef, children, padding = 32 }) => {
+// Content offsets where printed pages break.
+const pageBreakOffsets = (contentHeight) => {
+    const breaks = [];
+    for (let top = FIRST_PAGE_HEIGHT; top < contentHeight - 1; top += NEXT_PAGE_HEIGHT) breaks.push(top);
+    return breaks;
+};
+
+const ScaledPaper = ({ children, padding = 32 }) => {
     const containerRef = useRef(null);
     const innerRef = useRef(null);
     const [scale, setScale] = useState(1);
-    const [paperHeight, setPaperHeight] = useState(1056);
+    const [paperHeight, setPaperHeight] = useState(FIRST_PAGE_HEIGHT);
+    // Guides where each printed page ends; hidden when printing.
+    const pageBreaks = pageBreakOffsets(paperHeight);
 
     useLayoutEffect(() => {
         const container = containerRef.current;
@@ -39,9 +54,14 @@ const ScaledPaper = ({ paperRef, children, padding = 32 }) => {
                     data-preview-scale=""
                     style={{ width: PAPER_WIDTH, transform: `scale(${scale})` }}
                 >
-                    <div ref={paperRef} className="ed-paper">
+                    <div className="ed-paper">
                         {children}
                     </div>
+                    {pageBreaks.map((top, i) => (
+                        <div key={top} className="ed-page-break" style={{ top }} aria-hidden="true">
+                            <span>Page {i + 2}</span>
+                        </div>
+                    ))}
                 </div>
             </div>
         </div>

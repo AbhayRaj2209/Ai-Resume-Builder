@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 
 import ThemeProvider from './theme/ThemeProvider';
@@ -10,6 +10,9 @@ import GettingStartedPage from './GettingStartedPage';
 import ATSScoreChecker from './components/ATSScoreChecker';
 import MainLayout from './Layouts/MainLayout';
 import LoginSuccess from './components/LoginSuccess';
+
+// Dev-only template gallery; the import is dropped from production builds.
+const TemplateGallery = import.meta.env.DEV ? lazy(() => import('./dev/TemplateGallery')) : null;
 
 const isLoggedIn = () => {
     return localStorage.getItem('token') !== null;
@@ -31,6 +34,8 @@ function App() {
                     <Route path="/login" element={<AuthPage />} />
                     {/* Backend password-reset emails link here with ?token=... */}
                     <Route path="/reset-password" element={<AuthPage />} />
+                    {/* Links in signup verification emails */}
+                    <Route path="/verify-email" element={<AuthPage />} />
 
                     {/* OAuth handlers — must be public so they can catch the token from the backend */}
                     <Route path="/login-success" element={<LoginSuccess />} />
@@ -57,6 +62,13 @@ function App() {
                         path="/editor"
                         element={<ProtectedRoute hideFooter><ResumeBuilderPage /></ProtectedRoute>}
                     />
+
+                    {TemplateGallery && (
+                        <Route
+                            path="/dev/templates"
+                            element={<Suspense fallback={null}><TemplateGallery /></Suspense>}
+                        />
+                    )}
 
                     {/* Catch-all redirect */}
                     <Route path="*" element={<Navigate to="/" />} />

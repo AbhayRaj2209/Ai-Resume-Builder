@@ -4,8 +4,12 @@ import express from 'express';
 import { getSuggestions } from '../controllers/suggestionController.js';
 // Import CRUD functions from the dedicated resumeController
 import { saveResume, getResumeById, getAllResumes, deleteResume, updateResume } from '../controllers/resumeController.js';
+import protect from '../middleware/authMiddleware.js';
 
 const router = express.Router();
+
+// Every resume route needs a logged-in user; the controllers scope queries to req.user.
+router.use(protect);
 
 // Resume CRUD operations
 router.post('/save', saveResume); 

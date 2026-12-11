@@ -1,0 +1,57 @@
+.rs-corporate {
+    padding: 36px 52px;
+    border-top: 12px solid var(--rs-accent);
+    font-family: 'Lato', Arial, sans-serif;
+    font-size: 13px;
+    line-height: 1.42;
+}
+
+.rs-corporate .co-name {
+    font-size: 34px;
+    font-weight: 900;
+    line-height: 1.1;
+    color: var(--rs-accent);
+}
+
+.rs-corporate .co-headline {
+    margin-top: 3px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--rs-ink-2);
+}
+
+.rs-corporate .rs-contacts {
+    gap: 2px 18px;
+    margin-top: 10px;
+    font-size: 12.5px;
+}
+
+.rs-corporate .rs-contacts .rs-sep { display: none; }
+
+.rs-corporate .rs-icon { color: var(--rs-accent); }
+
+.rs-corporate .rs-section { margin-top: 14px; }
+
+.rs-corporate .rs-heading {
+    margin-bottom: 6px;
+    padding: 3px 10px;
+    border-left: 4px solid var(--rs-accent);
+    background: var(--rs-accent-soft);
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--rs-accent);
+}
+
+.rs-corporate .rs-entry-dates { color: var(--rs-accent); font-weight: 700; }
+
+.rs-corporate .rs-skill-rows {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 24px;
+}
+
+.rs-corporate .rs-skill-rows li + li { margin-top: 0; }

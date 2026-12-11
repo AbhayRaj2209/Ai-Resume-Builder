@@ -1,7 +1,7 @@
 // src/components/ATSScoreChecker.jsx
 import React, { useRef, useState } from 'react';
 import Icon from './Icon';
-import { API_BASE_URL, authHeaders } from '../utils/auth';
+import { API_BASE_URL, authHeaders, handleSessionExpired } from '../utils/auth';
 import './ATSScoreChecker.css';
 
 const MAX_SIZE_MB = 10;
@@ -63,6 +63,39 @@ const ResultList = ({ items, empty }) => (
             ? items.map((item, idx) => <li key={idx}>{item}</li>)
             : <li className="ats-list-empty">{empty}</li>}
     </ul>
+);
+
+const CategoryBreakdown = ({ categories }) => (
+    <div className="ats-panel ats-panel--wide ui-card">
+        <h3><span><Icon name="target" size={18} /></span> Score breakdown</h3>
+        <div className="ats-categories">
+            {categories.map((category) => (
+                <details className={`ats-category ats-category--${getScoreTone(category.score)}`} key={category.key}>
+                    <summary>
+                        <span className="ats-category-name">{category.label}</span>
+                        <span className="ats-category-bar" aria-hidden="true">
+                            <span style={{ width: `${category.score}%` }} />
+                        </span>
+                        <span className="ats-category-score">{category.score}%</span>
+                        <span className="ats-category-issues">
+                            {category.issues === 0 ? 'No issues' : `${category.issues} issue${category.issues === 1 ? '' : 's'}`}
+                        </span>
+                    </summary>
+                    <ul className="ats-checks">
+                        {category.checks.map((item) => (
+                            <li key={item.key} className={item.passed ? 'is-passed' : 'is-failed'}>
+                                <Icon name={item.passed ? 'checkCircle' : 'alert'} size={16} />
+                                <div>
+                                    <strong>{item.label}</strong>
+                                    <p>{item.message}</p>
+                                </div>
+                            </li>
+                        ))}
+                    </ul>
+                </details>
+            ))}
+        </div>
+    </div>
 );
 
 const ATSScoreChecker = () => {
@@ -127,6 +160,11 @@ const ATSScoreChecker = () => {
                 headers: authHeaders(),
                 body: formData,
             });
+
+            if (response.status === 401) {
+                handleSessionExpired();
+                return;
+            }
 
             const responseBody = await response.text();
             let data;
@@ -306,6 +344,11 @@ const ATSScoreChecker = () => {
                             <span className="ats-score-badge">{getScoreLabel(result.score)}</span>
                             <h2>Resume readiness score: {result.score}/100</h2>
                             <p>{getScoreSummary(result.score)}</p>
+                            {typeof result.issueCount === 'number' && (
+                                <p className="ats-issue-count">
+                                    {result.issueCount === 0 ? 'No issues found' : `${result.issueCount} issue${result.issueCount === 1 ? '' : 's'} to fix`}
+                                </p>
+                            )}
                             <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={clearFile}>
                                 <Icon name="refresh" size={15} /> Check another resume
                             </button>
@@ -324,6 +367,34 @@ const ATSScoreChecker = () => {
                                 </>
                             )}
                         </div>
+                    )}
+
+                    {result.categories?.length > 0 && <CategoryBreakdown categories={result.categories} />}
+
+                    {result.keywordMatch && !result.jobMatch && (
+                        <>
+                            <div className="ats-panel ats-panel--info ui-card">
+                                <h3><span><Icon name="target" size={18} /></span> Job description keyword match</h3>
+                                <p className="ats-job-match-score">{result.keywordMatch.score}/100</p>
+                                <p className="ats-panel-text">
+                                    Your resume mentions {result.keywordMatch.matchedKeywords.length} of the{' '}
+                                    {result.keywordMatch.matchedKeywords.length + result.keywordMatch.missingKeywords.length} skills
+                                    this job description asks for.
+                                </p>
+                                <p className="ats-ai-disclaimer">Local keyword check, separate from the readiness score. Only add skills you actually have.</p>
+                            </div>
+
+                            <div className="ats-grid">
+                                <div className="ats-panel ats-panel--good ui-card">
+                                    <h3><span><Icon name="checkCircle" size={18} /></span> Matched job keywords</h3>
+                                    <ResultList items={result.keywordMatch.matchedKeywords} empty="None of the job's listed skills were found." />
+                                </div>
+                                <div className="ats-panel ats-panel--warn ui-card">
+                                    <h3><span><Icon name="alert" size={18} /></span> Missing job keywords</h3>
+                                    <ResultList items={result.keywordMatch.missingKeywords} empty="Your resume covers every listed skill." />
+                                </div>
+                            </div>
+                        </>
                     )}
 
                     {result.jobMatch && (

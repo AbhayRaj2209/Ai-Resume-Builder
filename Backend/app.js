@@ -9,6 +9,7 @@ import resumeRoutes from './routes/resumeRoutes.js';
 import atsRoutes from './routes/atsRoutes.js';
 import { signup, login } from './controllers/authController.js';
 import { notFound, errorHandler } from './middleware/errorMiddleware.js';
+import { loginLimit, signupLimit } from './middleware/rateLimits.js';
 
 const app = express();
 
@@ -54,8 +55,8 @@ app.get('/', (req, res) => {
   res.status(200).send({ message: 'Backend Running Successfully' });
 });
 
-app.post('/api/signup', signup);
-app.post('/api/login', login);
+app.post('/api/signup', signupLimit, signup);
+app.post('/api/login', loginLimit, login);
 app.post('/api/forgot-password', (req, res, next) => {
   req.url = '/forgot-password';
   authRoutes.handle(req, res, next);

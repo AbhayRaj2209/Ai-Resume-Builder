@@ -47,7 +47,7 @@ const features = [
     },
 ];
 
-const heroThumbs = ['jakes', 'modern', 'executive'].map((id) => templates.find((t) => t.id === id));
+const heroThumbs = ['corporate', 'modern', 'creative'].map((id) => templates.find((t) => t.id === id));
 
 const GettingStartedPage = () => {
     const navigate = useNavigate();
@@ -89,7 +89,7 @@ const GettingStartedPage = () => {
                     <div className="gs-hero-art" aria-hidden="true">
                         {heroThumbs.map((t, i) => (
                             <div key={t.id} className={`gs-hero-card gs-hero-card--${i}`}>
-                                <TemplateThumb layout={t.layout} color={t.color} />
+                                <TemplateThumb templateId={t.id} />
                             </div>
                         ))}
                     </div>

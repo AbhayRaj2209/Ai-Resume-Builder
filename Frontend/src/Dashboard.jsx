@@ -6,7 +6,7 @@ import TemplateThumb from './components/TemplateThumb';
 import { ToastRegion } from './components/Toast';
 import { useToast } from './components/useToast';
 import { templates, getTemplate } from './data/templates';
-import { API_BASE_URL, authHeaders } from './utils/auth';
+import { API_BASE_URL, authHeaders, handleSessionExpired } from './utils/auth';
 import './Dashboard.css';
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
@@ -61,6 +61,10 @@ const Dashboard = () => {
             const response = await fetch(`${API_BASE_URL}/api/resume/list`, {
                 headers: authHeaders(),
             });
+            if (response.status === 401) {
+                handleSessionExpired();
+                return;
+            }
             if (response.ok) {
                 const data = await response.json();
                 setResumes(data.resumes || []);
@@ -86,6 +90,10 @@ const Dashboard = () => {
                 method: 'DELETE',
                 headers: authHeaders(),
             });
+            if (response.status === 401) {
+                handleSessionExpired();
+                return;
+            }
             if (response.ok) {
                 setResumes((prev) => prev.filter((r) => r._id !== id));
                 showToast('Resume deleted');
@@ -224,7 +232,7 @@ const Dashboard = () => {
                                                 className="dash-card-thumb tt-hover"
                                                 aria-label={`Edit ${resume.name || 'Untitled resume'}`}
                                             >
-                                                <TemplateThumb layout={tpl.layout} color={tpl.color} />
+                                                <TemplateThumb templateId={tpl.id} resumeData={resume} accentColor={resume.accentColor} />
                                             </Link>
                                             <div className="dash-card-body">
                                                 <div className="dash-card-text">

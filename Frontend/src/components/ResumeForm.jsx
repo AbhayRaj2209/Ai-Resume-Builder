@@ -137,9 +137,14 @@ const ResumeForm = ({ resumeData, setResumeData, onSave, saving = false }) => {
                 open={!!openSections.personal}
                 onToggle={() => toggle('personal')}
             >
-                <Field id="rf-name" label="Full name" required>
-                    {input('name', { placeholder: 'John Doe', required: true, autoComplete: 'name' })}
-                </Field>
+                <div className="rf-row">
+                    <Field id="rf-name" label="Full name" required>
+                        {input('name', { placeholder: 'John Doe', required: true, autoComplete: 'name' })}
+                    </Field>
+                    <Field id="rf-headline" label="Headline">
+                        {input('headline', { placeholder: 'Software Engineer', autoComplete: 'organization-title' })}
+                    </Field>
+                </div>
                 <div className="rf-row">
                     <Field id="rf-email" label="Email" required>
                         {input('email', { type: 'email', placeholder: 'john@example.com', required: true, autoComplete: 'email' })}

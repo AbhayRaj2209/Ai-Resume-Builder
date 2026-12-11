@@ -1,9 +1,10 @@
+import crypto from 'crypto';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
-import nodemailer from 'nodemailer';
-import User from '../user.js';
+import User, { isEmailVerified } from '../user.js';
 import asyncHandler from '../middleware/asyncHandler.js';
 import { CLIENT_URL } from '../config/env.js';
+import { sendLinkEmail } from '../utils/mailer.js';
 
 const EMAIL_RE = /^\S+@\S+\.\S+$/;
 const MIN_PASSWORD = 6;
@@ -16,6 +17,35 @@ const generateToken = (user) => {
     process.env.JWT_SECRET,
     { expiresIn: process.env.JWT_EXPIRES_IN || '1h' }
   );
+};
+
+// Ties a reset link to the current password, so the link stops working once it has been used.
+const passwordFingerprint = (user) => crypto.createHash('sha256').update(user.password || '').digest('hex').slice(0, 16);
+
+// Reads a single-purpose token (email verification, password reset); null if invalid or expired.
+const readPurposeToken = (token, purpose) => {
+  try {
+    const decoded = jwt.verify(String(token), process.env.JWT_SECRET);
+    return decoded.purpose === purpose ? decoded : null;
+  } catch {
+    return null;
+  }
+};
+
+const sendVerificationEmail = (user) => {
+  const token = jwt.sign(
+    { userId: user._id, email: user.email, purpose: 'verify-email' },
+    process.env.JWT_SECRET,
+    { expiresIn: '24h' }
+  );
+  return sendLinkEmail({
+    to: user.email,
+    subject: 'Verify your email for Smart Resume Builder',
+    intro: 'Welcome! Confirm this is your email address to activate your account.',
+    link: `${CLIENT_URL}/verify-email?token=${encodeURIComponent(token)}`,
+    linkText: 'Verify my email',
+    outro: 'This link expires in 24 hours. If you did not create an account, you can ignore this email.'
+  });
 };
 
 const signup = asyncHandler(async (req, res) => {
@@ -31,26 +61,37 @@ const signup = asyncHandler(async (req, res) => {
     throw new Error(`Password must be at least ${MIN_PASSWORD} characters.`);
   }
 
+  const hashedPassword = await bcrypt.hash(password, 10);
   const existingUser = await User.findOne({ email });
-  if (existingUser) {
+  let user;
+
+  if (existingUser && isEmailVerified(existingUser)) {
     res.status(400);
     throw new Error(existingUser.password
       ? 'User with this email already exists.'
       : 'This email is registered with Google or GitHub sign-in. Use that button to log in.');
-  }
-
-  const hashedPassword = await bcrypt.hash(password, 10);
-  try {
-    await User.create({ email, password: hashedPassword });
-  } catch (error) {
-    if (error.code === 11000) {
-      res.status(400);
-      throw new Error('User with this email already exists.');
+  } else if (existingUser) {
+    // Never verified: whoever signed up first did not prove they own the address, so a new
+    // signup replaces the password. Only the inbox owner can then activate the account.
+    existingUser.password = hashedPassword;
+    user = await existingUser.save();
+  } else {
+    try {
+      user = await User.create({ email, password: hashedPassword, emailVerified: false });
+    } catch (error) {
+      if (error.code === 11000) {
+        res.status(400);
+        throw new Error('User with this email already exists.');
+      }
+      throw error;
     }
-    throw error;
   }
 
-  res.status(201).json({ message: 'User created successfully! You can now log in.' });
+  await sendVerificationEmail(user);
+  res.status(201).json({
+    message: `We sent a verification link to ${email}. Open it to activate your account.`,
+    verificationRequired: true
+  });
 });
 
 const login = asyncHandler(async (req, res) => {
@@ -74,11 +115,51 @@ const login = asyncHandler(async (req, res) => {
     throw new Error('Invalid credentials');
   }
 
+  // Checked after the password so the verification state isn't revealed to strangers.
+  if (!isEmailVerified(user)) {
+    return res.status(403).json({
+      code: 'email_unverified',
+      message: 'Please verify your email before signing in. Check your inbox for the link, or send a new one.'
+    });
+  }
+
   user.lastLoginAt = new Date();
   await user.save();
 
   const token = generateToken(user);
   res.status(200).json({ message: 'Login successful', token });
+});
+
+// Confirms the emailed link and signs the user in.
+const verifyEmail = asyncHandler(async (req, res) => {
+  const decoded = readPurposeToken(req.body?.token, 'verify-email');
+  const user = decoded && await User.findById(decoded.userId);
+
+  // The address must still match: the link proves ownership of that address only.
+  if (!user || user.email !== decoded.email) {
+    res.status(400);
+    throw new Error('This verification link is invalid or has expired. Request a new one below.');
+  }
+
+  user.emailVerified = true;
+  user.lastLoginAt = new Date();
+  await user.save();
+
+  res.status(200).json({ message: 'Email verified. Welcome aboard!', token: generateToken(user) });
+});
+
+const resendVerification = asyncHandler(async (req, res) => {
+  const email = normalizeEmail(req.body?.email);
+  const user = email && await User.findOne({ email });
+
+  if (user && user.password && !isEmailVerified(user)) {
+    await sendVerificationEmail(user);
+  }
+
+  // Same answer whether or not the account exists.
+  res.status(200).json({
+    message: 'If that account is waiting for verification, a new link is on its way.'
+  });
 });
 
 // OAuth success: send the browser back to the frontend with the token in the URL
@@ -106,34 +187,20 @@ const requestPasswordReset = asyncHandler(async (req, res) => {
   }
 
   const user = await User.findOne({ email });
-  if (!user) {
-    return res.status(200).json({
-      message: 'If an account exists for that email, a password reset link has been sent.'
+  if (user) {
+    const resetToken = jwt.sign(
+      { userId: user._id, purpose: 'reset', fp: passwordFingerprint(user) },
+      process.env.JWT_SECRET,
+      { expiresIn: '15m' }
+    );
+    await sendLinkEmail({
+      to: user.email,
+      subject: 'Reset your Smart Resume Builder password',
+      intro: 'We received a request to reset your password.',
+      link: `${CLIENT_URL}/reset-password?token=${encodeURIComponent(resetToken)}`,
+      linkText: 'Choose a new password',
+      outro: 'This link expires in 15 minutes and works once. If you did not ask for it, ignore this email.'
     });
-  }
-
-  const resetToken = jwt.sign({ userId: user._id, purpose: 'reset' }, process.env.JWT_SECRET, { expiresIn: '15m' });
-  const resetLink = `${CLIENT_URL}/reset-password?token=${resetToken}`;
-
-  const transporter = nodemailer.createTransport({
-    service: 'gmail',
-    auth: {
-      user: process.env.EMAIL_USER,
-      pass: process.env.EMAIL_PASS
-    }
-  });
-
-  const mailOptions = {
-    from: process.env.EMAIL_USER || 'resume.builder@example.com',
-    to: user.email,
-    subject: 'Password Reset Request',
-    html: `<p>Hello,</p><p>Click the link below to reset your password:</p><p><a href="${resetLink}">${resetLink}</a></p><p>This link expires in 15 minutes.</p>`
-  };
-
-  try {
-    await transporter.sendMail(mailOptions);
-  } catch (error) {
-    console.error('Password reset email failed:', error.message);
   }
 
   res.status(200).json({
@@ -153,28 +220,27 @@ const resetPassword = asyncHandler(async (req, res) => {
     throw new Error(`Password must be at least ${MIN_PASSWORD} characters.`);
   }
 
-  let decoded;
-  try {
-    decoded = jwt.verify(token, process.env.JWT_SECRET);
-    if (decoded.purpose !== 'reset') throw new Error('not a reset token');
-  } catch {
+  const decoded = readPurposeToken(token, 'reset');
+  const user = decoded && await User.findById(decoded.userId);
+
+  if (!user || decoded.fp !== passwordFingerprint(user)) {
     res.status(400);
-    throw new Error('This reset link is invalid or has expired. Please request a new one.');
+    throw new Error('This reset link is invalid, expired or already used. Please request a new one.');
   }
 
-  const user = await User.findById(decoded.userId);
-
-  if (!user) {
-    res.status(404);
-    throw new Error('User not found');
-  }
-
-  const hashedPassword = await bcrypt.hash(password, 10);
-  user.password = hashedPassword;
+  user.password = await bcrypt.hash(password, 10);
+  // The link was delivered to the inbox, which proves ownership of the address.
+  user.emailVerified = true;
   await user.save();
 
   res.status(200).json({ message: 'Password reset successful. You can now sign in.' });
 });
 
-export { signup, login, googleCallback, githubCallback, oauthFailure, requestPasswordReset, resetPassword, generateToken };
-export default { signup, login, googleCallback, githubCallback, oauthFailure, requestPasswordReset, resetPassword, generateToken };
+export {
+  signup, login, verifyEmail, resendVerification, googleCallback, githubCallback,
+  oauthFailure, requestPasswordReset, resetPassword, generateToken
+};
+export default {
+  signup, login, verifyEmail, resendVerification, googleCallback, githubCallback,
+  oauthFailure, requestPasswordReset, resetPassword, generateToken
+};

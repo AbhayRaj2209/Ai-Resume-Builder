@@ -3,20 +3,28 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Icon from './Icon';
 import TemplateThumb from './TemplateThumb';
-import { templates, categories } from '../data/templates';
+import { categories, filterTemplates } from '../data/templates';
+import { ACCENT_SWATCHES } from '../resume/theme';
 import './TemplatePage.css';
+
+// The template's own colour plus a few palette picks, without duplicates.
+const swatchesFor = (template) => [
+    { name: 'Default', value: template.accent },
+    ...ACCENT_SWATCHES.filter((swatch) => swatch.value !== template.accent).slice(0, 4),
+];
 
 const TemplatePage = () => {
     const navigate = useNavigate();
     const [selectedCategory, setSelectedCategory] = useState('All');
+    const [accentById, setAccentById] = useState({});
 
-    const filteredTemplates = selectedCategory === 'All'
-        ? templates
-        : templates.filter((t) => t.category === selectedCategory);
+    const filteredTemplates = filterTemplates(selectedCategory);
 
-    const handleTemplateSelect = (templateId) => {
-        // Navigate to the editor, passing the template ID
-        navigate(`/editor?template=${templateId}`);
+    const handleTemplateSelect = (template) => {
+        const params = new URLSearchParams({ template: template.id });
+        const accent = accentById[template.id];
+        if (accent && accent !== template.accent) params.set('accent', accent);
+        navigate(`/editor?${params}`);
     };
 
     return (
@@ -29,12 +37,12 @@ const TemplatePage = () => {
                 <div>
                     <span className="ui-eyebrow">Templates</span>
                     <h1>Choose a template</h1>
-                    <p>Choose a clean black-and-white layout, then edit your details and preview the resume as you build.</p>
+                    <p>Every template is shown with real content. Pick a colour now or change it any time in the editor.</p>
                 </div>
             </header>
 
             <div className="tpl-toolbar">
-                <div className="tpl-filters" role="group" aria-label="Filter by category">
+                <div className="tpl-filters" role="group" aria-label="Filter templates">
                     {categories.map((category) => (
                         <button
                             key={category}
@@ -53,33 +61,63 @@ const TemplatePage = () => {
             </div>
 
             <div className="tpl-grid">
-                {filteredTemplates.map((template, i) => (
-                    <button
-                        key={template.id}
-                        type="button"
-                        className="tpl-card tt-hover"
-                        style={{ '--tpl-color': template.color, animationDelay: `${i * 40}ms` }}
-                        onClick={() => handleTemplateSelect(template.id)}
-                        aria-label={`Use ${template.name} template`}
-                    >
-                        <div className="tpl-preview">
-                            <TemplateThumb layout={template.layout} color={template.color} />
-                            <span className="tpl-use">
-                                Use template <Icon name="arrowRight" size={16} />
-                            </span>
-                        </div>
-                        <div className="tpl-info">
-                            <div className="tpl-info-top">
-                                <h3>{template.name}</h3>
-                                <span className="tpl-category">
-                                    <span className="tpl-dot" />
-                                    {template.category}
+                {filteredTemplates.map((template, i) => {
+                    const accent = accentById[template.id] || template.accent;
+                    return (
+                        <article
+                            key={template.id}
+                            className="tpl-card"
+                            style={{ '--tpl-color': accent, animationDelay: `${i * 40}ms` }}
+                        >
+                            <button
+                                type="button"
+                                className="tpl-preview tt-hover"
+                                onClick={() => handleTemplateSelect(template)}
+                                aria-label={`Use ${template.name} template`}
+                            >
+                                <TemplateThumb templateId={template.id} accentColor={accent} />
+                                <span className="tpl-use">
+                                    Use template <Icon name="arrowRight" size={16} />
                                 </span>
+                            </button>
+                            <div className="tpl-info">
+                                <div className="tpl-info-top">
+                                    <h3>{template.name}</h3>
+                                    <span className="tpl-category">
+                                        <span className="tpl-dot" />
+                                        {template.category}
+                                    </span>
+                                </div>
+                                <p>{template.description}</p>
+                                <div className="tpl-info-foot">
+                                    <ul className="tpl-badges">
+                                        {template.ats && (
+                                            <li className="tpl-badge tpl-badge--ats">
+                                                <Icon name="check" size={12} strokeWidth={3} /> ATS-friendly
+                                            </li>
+                                        )}
+                                        <li className="tpl-badge">{template.columns === 1 ? '1 column' : '2 columns'}</li>
+                                    </ul>
+                                    <div className="tpl-swatches" role="radiogroup" aria-label={`${template.name} colour`}>
+                                        {swatchesFor(template).map((swatch) => (
+                                            <button
+                                                key={swatch.value}
+                                                type="button"
+                                                role="radio"
+                                                aria-checked={accent === swatch.value}
+                                                aria-label={swatch.name}
+                                                title={swatch.name}
+                                                className="tpl-swatch"
+                                                style={{ background: swatch.value }}
+                                                onClick={() => setAccentById((prev) => ({ ...prev, [template.id]: swatch.value }))}
+                                            />
+                                        ))}
+                                    </div>
+                                </div>
                             </div>
-                            <p>{template.description}</p>
-                        </div>
-                    </button>
-                ))}
+                        </article>
+                    );
+                })}
             </div>
 
             {filteredTemplates.length === 0 && (

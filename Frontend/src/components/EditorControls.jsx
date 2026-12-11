@@ -2,7 +2,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import Icon from './Icon';
-import { templates } from '../data/templates';
+import AccentPicker from './AccentPicker';
+import { getTemplate, templates } from '../data/templates';
 import './EditorControls.css';
 
 const EditorControls = ({
@@ -13,9 +14,10 @@ const EditorControls = ({
     onEditorModeChange,
     templateId,
     onTemplateChange,
+    accentColor = '',
+    onAccentChange,
     onSave,
     onDownload,
-    onPrint,
     saving = false,
     downloading = false,
     view,
@@ -98,24 +100,21 @@ const EditorControls = ({
                             </select>
                         </label>
 
-                        <button
-                            type="button"
-                            onClick={onPrint}
-                            className="ui-btn ui-btn--ghost ui-btn--sm ed-btn-print"
-                            title="Print"
-                        >
-                            <Icon name="printer" size={16} />
-                            <span className="ed-btn-label">Print</span>
-                        </button>
+                        <AccentPicker
+                            value={accentColor}
+                            templateAccent={getTemplate(templateId).accent}
+                            onChange={onAccentChange}
+                        />
+
                         <button
                             type="button"
                             onClick={onDownload}
                             className="ui-btn ui-btn--secondary ui-btn--sm"
                             disabled={downloading}
-                            title="Download PDF"
+                            title="Download as PDF (opens the print dialog — choose Save as PDF)"
                         >
                             {downloading ? <span className="ui-spinner" /> : <Icon name="download" size={16} />}
-                            <span className="ed-btn-label">PDF</span>
+                            <span className="ed-btn-label">Download PDF</span>
                         </button>
                     </>
                 )}

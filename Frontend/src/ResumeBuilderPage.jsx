@@ -1,7 +1,5 @@
-import React, { lazy, Suspense, useState, useRef, useEffect, useCallback } from 'react';
+import React, { lazy, Suspense, useState, useEffect, useCallback } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
-import html2canvas from 'html2canvas';
-import jsPDF from 'jspdf';
 
 import ResumeForm from './components/ResumeForm';
 import ResumePreview from './components/ResumePreview';
@@ -10,8 +8,9 @@ import ScaledPaper from './components/ScaledPaper';
 import { ToastRegion } from './components/Toast';
 import { useToast } from './components/useToast';
 import { getTemplate } from './data/templates';
+import { isHexColor } from './resume/theme';
 import { generateLatexSource } from './utils/latex';
-import { API_BASE_URL, authHeaders } from './utils/auth';
+import { API_BASE_URL, authHeaders, clearDraft, handleSessionExpired, readDraft, saveDraft } from './utils/auth';
 import './ResumeBuilder.css';
 
 const LatexWorkspace = lazy(() => import('./components/LatexWorkspace'));
@@ -21,9 +20,13 @@ const ResumeBuilderPage = () => {
     const navigate = useNavigate();
     const templateId = getTemplate(searchParams.get('template') || 'classic').id;
     const resumeId = searchParams.get('id');
+    const accentParam = searchParams.get('accent');
+    // Unsaved changes left behind when a session expired mid-edit (see handleSave).
+    const [newResumeDraft] = useState(() => (resumeId ? null : readDraft(null)));
 
-    const [resumeData, setResumeData] = useState({
+    const [resumeData, setResumeData] = useState(() => newResumeDraft?.resumeData || {
         name: '',
+        headline: '',
         email: '',
         phone: '',
         location: '',
@@ -38,16 +41,16 @@ const ResumeBuilderPage = () => {
         certifications: '',
         languages: '',
         latexSource: '',
+        accentColor: isHexColor(accentParam) ? accentParam : '',
         template: templateId
     });
 
     const [loading, setLoading] = useState(false);
     const [saving, setSaving] = useState(false);
     const [downloading, setDownloading] = useState(false);
-    const [dirty, setDirty] = useState(false);
+    const [dirty, setDirty] = useState(Boolean(newResumeDraft));
     const [view, setView] = useState('edit');
     const [editorMode, setEditorMode] = useState('form');
-    const previewRef = useRef(null);
     const { toasts, showToast } = useToast();
 
     // Wrap the setter so any edit from the form marks the resume as unsaved
@@ -62,10 +65,16 @@ const ResumeBuilderPage = () => {
             const response = await fetch(`${API_BASE_URL}/api/resume/${id}`, {
                 headers: authHeaders()
             });
+            if (response.status === 401) {
+                handleSessionExpired();
+                return;
+            }
             if (response.ok) {
                 const data = await response.json();
-                setResumeData({ latexSource: '', ...data });
-                setDirty(false);
+                const draft = readDraft(id);
+                setResumeData(draft ? draft.resumeData : { latexSource: '', accentColor: '', ...data });
+                setDirty(Boolean(draft));
+                if (draft) showToast('Restored unsaved changes from your last session');
             } else {
                 showToast('Could not load this resume', 'error');
             }
@@ -76,6 +85,10 @@ const ResumeBuilderPage = () => {
             setLoading(false);
         }
     }, [showToast]);
+
+    useEffect(() => {
+        if (newResumeDraft) showToast('Restored unsaved changes from your last session');
+    }, [newResumeDraft, showToast]);
 
     // Load existing resume if ID is provided
     useEffect(() => {
@@ -123,8 +136,15 @@ const ResumeBuilderPage = () => {
                 body: JSON.stringify({ ...resumeData, template: templateId })
             });
 
+            if (response.status === 401) {
+                // Keep the edits so they come back after logging in again.
+                saveDraft(resumeId, { resumeData: { ...resumeData, template: templateId } });
+                handleSessionExpired();
+                return;
+            }
             if (response.ok) {
                 const data = await response.json();
+                clearDraft(resumeId);
                 setDirty(false);
                 showToast(resumeId ? 'Resume updated' : 'Resume saved');
                 if (!resumeId && data.resumeId) {
@@ -142,44 +162,23 @@ const ResumeBuilderPage = () => {
         }
     };
 
+    // The browser's print engine makes a real text PDF (selectable, ATS-readable, with links
+    // and proper page breaks) — unlike a canvas screenshot. The print stylesheet in
+    // ResumeBuilder.css hides everything except the resume page.
     const handleDownloadPdf = async () => {
         setDownloading(true);
-        // On small screens the preview pane is hidden while editing; it must be
-        // laid out to be captured, so show it and wait for layout.
-        setView('preview');
-        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-
-        const input = previewRef.current;
-        if (!input) {
-            setDownloading(false);
-            return;
-        }
-
         try {
-            const canvas = await html2canvas(input, {
-                scale: 2,
-                useCORS: true,
-                backgroundColor: '#ffffff',
-                // The on-screen preview is scaled to fit. offsetWidth/Height ignore
-                // transforms, so they give the true page size; the clone is un-scaled
-                // to match (transform-origin is top-left, so the origin is unchanged).
-                width: input.offsetWidth,
-                height: input.offsetHeight,
-                onclone: (doc) => {
-                    doc.querySelectorAll('[data-preview-scale]').forEach((el) => {
-                        el.style.transform = 'none';
-                    });
-                }
-            });
-            const imgData = canvas.toDataURL('image/png');
-            const pdf = new jsPDF('p', 'mm', 'a4');
-            const pdfWidth = pdf.internal.pageSize.getWidth();
-            const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
-            pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
-            pdf.save(`${resumeData.name || 'resume'}.pdf`);
+            await document.fonts?.ready;
+            // Browsers use the page title as the suggested PDF file name.
+            const previousTitle = document.title;
+            document.title = `${resumeData.name?.trim() || 'Resume'} - Resume`;
+            const restoreTitle = () => { document.title = previousTitle; };
+            window.addEventListener('afterprint', restoreTitle, { once: true });
+            showToast('Choose "Save as PDF" as the destination to download your resume');
+            window.print();
         } catch (error) {
-            console.error('PDF error:', error);
-            showToast('Could not generate the PDF', 'error');
+            console.error('Print error:', error);
+            showToast('Could not open the print dialog', 'error');
         } finally {
             setDownloading(false);
         }
@@ -205,9 +204,10 @@ const ResumeBuilderPage = () => {
                 onEditorModeChange={handleEditorModeChange}
                 templateId={templateId}
                 onTemplateChange={handleTemplateChange}
+                accentColor={resumeData.accentColor}
+                onAccentChange={(accentColor) => updateResumeData((prev) => ({ ...prev, accentColor }))}
                 onSave={handleSave}
                 onDownload={handleDownloadPdf}
-                onPrint={() => window.print()}
                 saving={saving}
                 downloading={downloading}
                 view={view}
@@ -245,15 +245,16 @@ const ResumeBuilderPage = () => {
                         <div className="ed-preview-pane" aria-label="Resume preview">
                             <div className="ed-preview-meta">
                                 <span>
-                                    <span className="ed-preview-dot" style={{ background: getTemplate(templateId).color }} />
+                                    <span className="ed-preview-dot" style={{ background: isHexColor(resumeData.accentColor) ? resumeData.accentColor : getTemplate(templateId).accent }} />
                                     {getTemplate(templateId).name}
                                 </span>
                                 <span>Live preview</span>
                             </div>
-                            <ScaledPaper paperRef={previewRef}>
+                            <ScaledPaper>
                                 <ResumePreview
                                     resumeData={resumeData}
                                     templateId={templateId}
+                                    accentColor={resumeData.accentColor}
                                 />
                             </ScaledPaper>
                         </div>
